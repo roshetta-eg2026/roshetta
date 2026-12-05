@@ -1,8 +1,10 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أدوات الإدارة</title>
-<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3;color:#12303A}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc}button{background:#0E6B66;color:#fff;border:0;font-weight:700}button.r{background:#B4541A}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3;color:#12303A}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}button.r{background:#B4541A}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}h3{margin:18px 0 4px}</style></head><body>
 <h2>أدوات الإدارة</h2>
 <div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
-<div id="tl" style="display:none"><button onclick="seed()">إضافة الدكاترة التجريبيين</button><button class="r" onclick="wipe()">حذف كل الدكاترة التجريبيين</button></div>
+<div id="tl" style="display:none">
+<h3>١. صورة الدكاترة</h3><input id="fl" type="file" accept="image/*"><button onclick="sprite()">رفع صورة الدكاترة</button>
+<h3>٢. الدكاترة التجريبيين</h3><button onclick="seed()">إضافة الدكاترة التجريبيين (٢٣)</button><button class="r" onclick="wipe()">حذف كل الدكاترة التجريبيين</button></div>
 <pre id="log"></pre>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -11,9 +13,36 @@ import{getFirestore,doc,setDoc,deleteDoc,getDocs,collection,query,where}from"htt
 const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
 const $=i=>document.getElementById(i),log=t=>$('log').textContent=t;
-const D=[['نساء وتوليد','علاء الساطع',200,17,21],['باطنة','أشرف الحداد',150,16,20],['نساء وتوليد','كوثر',180,15,19],['جلدية','جميل نصيف',160,18,22],['عظام','عبدالعزيز',200,17,21],['أسنان','محمد شلقام',100,14,20],['نساء وتوليد','هبة رضا',170,16,20],['نساء وتوليد','مصطفى أبو الليل',190,18,22],['أطفال','بيطر',120,15,19],['عظام','هشام أحمد',180,16,20],['عظام','طارق مهران',170,17,21],['مسالك بولية','رضا البحار',200,17,21],['جراحة أطفال','أحمد محمد عقولة',220,16,20],['نساء وتوليد','مرفت',160,14,18],['عيون','صافينار',150,16,20],['باطنة','محمد عبدالفتاح',140,17,21],['أنف وأذن وحنجرة','علي كامل',150,15,19],['عيون','محمد السيد شتات',160,17,21],['مسالك بولية','عاطف الصمصطاوي',180,16,20],
-['باطنة','سامي عبد الغني',150,18,22],['باطنة','نجلاء فوزي',130,15,19],['أطفال','إيهاب لطفي',130,17,21],['أطفال','سلوى منير',110,14,18],['جلدية','ريهام عادل',170,16,20],['جلدية','أيمن صبحي',150,17,21],['أسنان','حاتم فؤاد',110,16,20],['أسنان','شيماء إبراهيم',120,15,19],['أنف وأذن وحنجرة','ماجد عبد الرحيم',140,18,22],['أنف وأذن وحنجرة','سحر عوض',130,16,20],['عيون','رامي النحاس',150,15,19],['مسالك بولية','وائل سعد',190,18,22],['جراحة أطفال','هاني جابر',210,15,19]];
+const R=['أشرف الحداد|باطنة|استشاري|بني مزار|شارع الجمهورية، بجوار مطعم العمدة|20|150|17|21|5|4.8|17',
+'محمد عبدالفتاح|باطنة وقلب|استشاري|بني علي|الشارع الرئيسي، بجوار مسجد التقوى|18|140|16|20|5|4.7|2',
+'عبدالعزيز|عظام ومفاصل|استشاري|بني مزار|ميدان المحطة، بجوار صيدلية الشفاء|25|200|18|22|5|4.9|15',
+'هشام أحمد|عظام|أخصائي|بني علي|بجوار الجمعية الزراعية|10|150|15|19|6|4.6|14',
+'طارق مهران|عظام|استشاري|حلوة|الشارع الرئيسي، بجوار مخبز الفرن البلدي|22|180|17|21|5|4.8|13',
+'علاء الساطع|نساء وتوليد|أخصائي|بني مزار|شارع المدارس، بجوار مدرسة الشهيد|12|200|16|20|5|4.7|5',
+'مصطفى أبو الليل|نساء وتوليد|استشاري|الخواجة|الشارع الرئيسي، بجوار مسجد الإيمان|24|190|18|22|5|4.8|16',
+'جميل نصيف|جلدية|أخصائي|بني مزار|شارع النيل، بجوار مسجد الرحمن|9|160|17|21|6|4.6|11',
+'محمد شلقام|أسنان|أخصائي|بني مزار|شارع السوق، بجوار محل الحلويات|7|100|14|20|5|4.5|12',
+'بيطر|أطفال|أخصائي|حلوة|بجوار صيدلية الأمل|11|110|15|19|5|4.6|8',
+'رضا البحار|مسالك بولية|استشاري|بني مزار|بجوار المستشفى العام|21|220|17|21|5|4.9|3',
+'أحمد محمد عقولة|جراحة أطفال|استشاري|أبشاق|الشارع الرئيسي، بجوار المسجد الكبير|19|230|16|20|5|4.8|18',
+'علي كامل|أنف وأذن وحنجرة|أخصائي|حلوة|بجوار الوحدة الصحية|13|140|16|20|6|4.6|7',
+'محمد السيد شتات|عيون|استشاري|بني مزار|شارع البنك الأهلي، بجوار مخبز الفرن البلدي|23|180|15|19|5|4.8|6',
+'كوثر|نساء وتوليد|استشارية|بني مزار|كورنيش النيل، بجوار الكافتيريا|21|200|16|20|5|4.9|0',
+'هبة رضا|نساء وتوليد|أخصائية|بني علي|بجوار الوحدة الصحية|8|160|15|19|6|4.7|10',
+'مرفت|نساء وتوليد|استشارية|حلوة|بجوار مسجد النور|23|180|17|21|5|4.8|4',
+'صافينار|عيون|أخصائية|الخواجة|بجوار المدرسة الابتدائية|9|150|16|20|5|4.6|1',
+'نهى كمال|أطفال|أخصائية|بني علي|بجوار مدرسة بني علي الإعدادية|10|120|14|18|5|4.7|9',
+'إيمان فؤاد|جلدية|استشارية|أبشاق|بجوار الوحدة الصحية|16|170|17|21|5|4.7|19',
+'عاطف الصمصطاوي|مسالك بولية|استشاري|بني مزار|شارع المحطة، بجوار مكتب البريد|22|200|16|20|5|4.8|20',
+'سامي عبد الغني|باطنة|استشاري|بني علي|بجوار الوحدة الصحية القديمة|24|150|17|21|5|4.8|21',
+'شيماء إبراهيم|أسنان|أخصائية|حلوة|الشارع الرئيسي، بجوار صيدلية الأمل|8|120|15|19|6|4.6|22'];
 window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
-window.seed=async()=>{try{for(let i=0;i<D.length;i++){const[s,n,f,a,b]=D[i];await setDoc(doc(db,'doctors','demo-'+(i+1)),{name:'د. '+n,spec:s,from:a,to:b,fee:f,addr:'عيادة د. '+n+' – وسط البلد',off:i%4==3?6:5,active:true,demo:true});log('تمت إضافة '+(i+1)+' من '+D.length)}log('خلصنا: تمت إضافة '+D.length+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+e.code)}};
-window.wipe=async()=>{if(!confirm('تحذف كل الدكاترة التجريبيين؟'))return;try{const q=await getDocs(query(collection(db,'doctors'),where('demo','==',true)));let c=0;for(const d of q.docs){for(const col of['slots','bookings']){const r=await getDocs(query(collection(db,col),where('doctorId','==',d.id)));for(const x of r.docs)await deleteDoc(x.ref)}await deleteDoc(d.ref);c++;log('تم حذف '+c)}log('خلصنا: تم حذف '+c+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+e.code)}};
+window.sprite=async()=>{try{const f=$('fl').files[0];if(!f){log('اختار صورة الدكاترة الأول.');return}
+const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+const c=document.createElement('canvas');c.width=1500;c.height=2000;c.getContext('2d').drawImage(img,0,0,1500,2000);
+const data=c.toDataURL('image/jpeg',.75);
+await setDoc(doc(db,'assets','sprite'),{data,cols:5,rows:5,w:300,h:400});log('تم رفع الصورة ('+Math.round(data.length/1024)+' ك.ب).')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.seed=async()=>{try{for(let i=0;i<R.length;i++){const[n,s,k,v,p,y,f,a,b,o,r,h]=R[i].split('|');
+await setDoc(doc(db,'doctors','demo-'+(i+1)),{name:'د. '+n,spec:s,rank:k,village:v,place:p,addr:v+' · '+p,years:+y,fee:+f,from:+a,to:+b,off:+o,rating:+r,ph:+h,active:true,demo:true});log('تمت إضافة '+(i+1)+' من '+R.length)}log('خلصنا: تمت إضافة '+R.length+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.wipe=async()=>{if(!confirm('تحذف كل الدكاترة التجريبيين؟'))return;try{const q=await getDocs(query(collection(db,'doctors'),where('demo','==',true)));let c=0;for(const d of q.docs){for(const col of['slots','bookings']){const r=await getDocs(query(collection(db,col),where('doctorId','==',d.id)));for(const x of r.docs)await deleteDoc(x.ref)}await deleteDoc(d.ref);c++;log('تم حذف '+c)}log('خلصنا: تم حذف '+c+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
 </script></body></html>
