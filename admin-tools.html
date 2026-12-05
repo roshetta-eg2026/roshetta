@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أدوات الإدارة</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3;color:#12303A}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc}button{background:#0E6B66;color:#fff;border:0;font-weight:700}button.r{background:#B4541A}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<h2>أدوات الإدارة</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none"><button onclick="seed()">إضافة الدكاترة التجريبيين</button><button class="r" onclick="wipe()">حذف كل الدكاترة التجريبيين</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,deleteDoc,getDocs,collection,query,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i),log=t=>$('log').textContent=t;
+const D=[['نساء وتوليد','علاء الساطع',200,17,21],['باطنة','أشرف الحداد',150,16,20],['نساء وتوليد','كوثر',180,15,19],['جلدية','جميل نصيف',160,18,22],['عظام','عبدالعزيز',200,17,21],['أسنان','محمد شلقام',100,14,20],['نساء وتوليد','هبة رضا',170,16,20],['نساء وتوليد','مصطفى أبو الليل',190,18,22],['أطفال','بيطر',120,15,19],['عظام','هشام أحمد',180,16,20],['عظام','طارق مهران',170,17,21],['مسالك بولية','رضا البحار',200,17,21],['جراحة أطفال','أحمد محمد عقولة',220,16,20],['نساء وتوليد','مرفت',160,14,18],['عيون','صافينار',150,16,20],['باطنة','محمد عبدالفتاح',140,17,21],['أنف وأذن وحنجرة','علي كامل',150,15,19],['عيون','محمد السيد شتات',160,17,21],['مسالك بولية','عاطف الصمصطاوي',180,16,20],
+['باطنة','سامي عبد الغني',150,18,22],['باطنة','نجلاء فوزي',130,15,19],['أطفال','إيهاب لطفي',130,17,21],['أطفال','سلوى منير',110,14,18],['جلدية','ريهام عادل',170,16,20],['جلدية','أيمن صبحي',150,17,21],['أسنان','حاتم فؤاد',110,16,20],['أسنان','شيماء إبراهيم',120,15,19],['أنف وأذن وحنجرة','ماجد عبد الرحيم',140,18,22],['أنف وأذن وحنجرة','سحر عوض',130,16,20],['عيون','رامي النحاس',150,15,19],['مسالك بولية','وائل سعد',190,18,22],['جراحة أطفال','هاني جابر',210,15,19]];
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.seed=async()=>{try{for(let i=0;i<D.length;i++){const[s,n,f,a,b]=D[i];await setDoc(doc(db,'doctors','demo-'+(i+1)),{name:'د. '+n,spec:s,from:a,to:b,fee:f,addr:'عيادة د. '+n+' – وسط البلد',off:i%4==3?6:5,active:true,demo:true});log('تمت إضافة '+(i+1)+' من '+D.length)}log('خلصنا: تمت إضافة '+D.length+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+e.code)}};
+window.wipe=async()=>{if(!confirm('تحذف كل الدكاترة التجريبيين؟'))return;try{const q=await getDocs(query(collection(db,'doctors'),where('demo','==',true)));let c=0;for(const d of q.docs){for(const col of['slots','bookings']){const r=await getDocs(query(collection(db,col),where('doctorId','==',d.id)));for(const x of r.docs)await deleteDoc(x.ref)}await deleteDoc(d.ref);c++;log('تم حذف '+c)}log('خلصنا: تم حذف '+c+' دكتور تجريبي.')}catch(e){log('حصل خطأ: '+e.code)}};
+</script></body></html>
