@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحديث البيانات</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}h3{margin:18px 0 4px}</style></head><body>
+<h2>تحديث البيانات</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none">
+<h3>١. صورة الدكاترة</h3><input id="f1" type="file" accept="image/*"><button onclick="up1()">رفع صورة الدكاترة</button>
+<h3>٢. صور التطبيق</h3><input id="f2" type="file" accept="image/*"><button onclick="up2()">رفع صور التطبيق</button>
+<h3>٣. بيانات الدكاترة</h3><button onclick="fix()">إكمال بيانات الدكاترة</button>
+<h3>٤. الصيدليات والمعامل والأشعة</h3><button onclick="seed()">إضافة الصيدليات والمعامل والأشعة</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,updateDoc,getDocs,collection,query,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i),log=t=>$('log').textContent=t;
+const R={'demo-24':'ريهام عادل|جلدية|استشارية|بني مزار|شارع المدارس، بجوار الصيدلية الحديثة|15|170|16|20|5|4.7|24',
+'demo-25':'أيمن صبحي|عظام|أخصائي|بني علي|بجوار مسجد التقوى|11|150|15|19|5|4.6|27',
+'demo-26':'حاتم فؤاد|أسنان|استشاري|حلوة|بجوار مسجد النور|24|130|14|20|6|4.8|28',
+'demo-27':'مريم إبراهيم|أطفال|أخصائية|بني مزار|ميدان المحطة، بجوار مكتب البريد|9|120|15|19|5|4.7|23',
+'demo-28':'ماجد عبد الرحيم|أنف وأذن وحنجرة|استشاري|بني علي|الشارع الرئيسي، بجوار الجمعية الزراعية|21|160|17|21|5|4.8|31',
+'demo-29':'سحر عوض|أطفال|استشارية|حلوة|الشارع الرئيسي، بجوار صيدلية الأمل|18|140|16|20|5|4.8|25',
+'demo-30':'رامي النحاس|عيون|أخصائي|بني مزار|شارع النيل، بجوار مسجد الرحمن|12|150|16|20|6|4.6|29',
+'demo-31':'أحمد إبراهيم السيد|باطنة|استشاري|بني مزار|شارع الجمهورية، بجوار مطعم العمدة|28|220|18|22|5|4.9|26',
+'demo-32':'هاني جابر|جراحة أطفال|أخصائي|الخواجة|بجوار المدرسة الابتدائية|13|200|15|19|5|4.6|30'};
+const P=['ph|صيدلية الشفاء|بني مزار|ميدان المحطة، بجوار مطعم العمدة|01000000001|1','ph|صيدلية الأمل|حلوة|الشارع الرئيسي، بجوار مخبز الفرن البلدي|01000000002|0','ph|صيدلية النور|بني علي|بجوار الوحدة الصحية|01000000003|0','ph|صيدلية السلام|بني مزار|شارع الجمهورية، بجوار البنك الأهلي|01000000004|1','ph|صيدلية الرحمة|الخواجة|الشارع الرئيسي، بجوار مسجد الإيمان|01000000005|0','ph|صيدلية الحياة|بني مزار|شارع المدارس، بجوار مدرسة الشهيد|01000000006|0','ph|صيدلية الإخلاص|أبشاق|بجوار الوحدة الصحية|01000000007|0','ph|صيدلية دعاء|بني علي|الشارع الرئيسي، بجوار مسجد التقوى|01000000008|1','ph|صيدلية المدينة|حلوة|بجوار مسجد النور|01000000009|0',
+'lb|معمل النيل للتحاليل|بني مزار|كورنيش النيل، بجوار الكافتيريا|01000000011|0','lb|معمل الأمل|بني علي|بجوار الجمعية الزراعية|01000000012|0','lb|معمل الحياة|حلوة|الشارع الرئيسي، بجوار صيدلية الأمل|01000000013|0','lb|معمل البرج|بني مزار|شارع السوق، بجوار محل الحلويات|01000000014|0','lb|معمل الشفاء|الخواجة|بجوار المدرسة الابتدائية|01000000015|0',
+'xr|مركز الإيمان للأشعة|بني مزار|بجوار المستشفى العام|01000000021|0','xr|مركز النور للأشعة والسونار|بني علي|الشارع الرئيسي، بجوار مسجد التقوى|01000000022|0','xr|مركز الحياة للأشعة|حلوة|بجوار مسجد النور|01000000023|0','xr|مركز الأمل للأشعة|أبشاق|بجوار الوحدة الصحية|01000000024|0'];
+async function pic(fid,W,H){const f=$(fid).files[0];if(!f)throw{message:'اختار الملف الأول.'};const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);return c.toDataURL('image/jpeg',.72)}
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.up1=async()=>{try{const data=await pic('f1',1500,2800);await setDoc(doc(db,'assets','sprite'),{data,cols:5,rows:7,w:300,h:400});log('تم رفع صورة الدكاترة ('+Math.round(data.length/1024)+' ك.ب).')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.up2=async()=>{try{const data=await pic('f2',1200,2384);await setDoc(doc(db,'assets','ui'),{data});log('تم رفع صور التطبيق ('+Math.round(data.length/1024)+' ك.ب).')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.fix=async()=>{try{for(const[id,s]of Object.entries(R)){const[n,sp,k,v,p,y,f,a,b,o,r,h]=s.split('|');await setDoc(doc(db,'doctors',id),{name:'د. '+n,spec:sp,rank:k,village:v,place:p,addr:v+' · '+p,years:+y,fee:+f,from:+a,to:+b,off:+o,rating:+r,ph:+h,active:true,demo:true},{merge:true});log('تم '+id)}
+const q=await getDocs(query(collection(db,'doctors'),where('name','==','د. محمد حسن')));for(const d of q.docs)await updateDoc(d.ref,{spec:'باطنة وقلب',rank:'استشاري',village:'بني علي',place:'بجوار الوحدة الصحية',addr:'بني علي · بجوار الوحدة الصحية',years:15,rating:4.8,ph:32});
+const all=await getDocs(collection(db,'doctors'));let c=0;for(const d of all.docs)if(!d.data().vcash){await updateDoc(d.ref,{vcash:'01000000000'});c++}
+log('خلصنا: اتحدّثت بيانات الدكاترة.')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.seed=async()=>{try{for(let i=0;i<P.length;i++){const[t,n,v,p,ph,o]=P[i].split('|');await setDoc(doc(db,'places','place-'+(i+1)),{type:t,name:n,village:v,place:p,phone:ph,open24:o=='1'});log('تمت إضافة '+(i+1)+' من '+P.length)}log('خلصنا: تمت إضافة '+P.length+' مكان.')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+</script></body></html>
