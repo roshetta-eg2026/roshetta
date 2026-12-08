@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صور إضافية</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<h2>صور إضافية والمستشفيات</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none"><input id="f" type="file" accept="image/*"><button onclick="up()">١. رفع الصور الإضافية</button><button onclick="seed()">٢. إضافة المستشفيات والوحدات الصحية</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i),log=t=>$('log').textContent=t;
+const P=['hs|مستشفى بني مزار العام|بني مزار|بجوار مركز الشرطة|01000000031|1','hs|مستشفى الأمل التخصصي|بني مزار|شارع الجمهورية، بجوار البنك الأهلي|01000000032|1','hs|الوحدة الصحية ببني علي|بني علي|الشارع الرئيسي|01000000033|0','hs|الوحدة الصحية بحلوة|حلوة|بجوار مسجد النور|01000000034|0','hs|الوحدة الصحية بالخواجة|الخواجة|بجوار المدرسة الابتدائية|01000000035|0','hs|الوحدة الصحية بأبشاق|أبشاق|الشارع الرئيسي|01000000036|0'];
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.up=async()=>{try{const f=$('f').files[0];if(!f){log('اختار الملف الأول.');return}const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const c=document.createElement('canvas');c.width=1200;c.height=266;c.getContext('2d').drawImage(img,0,0,1200,266);const data=c.toDataURL('image/jpeg',.8);await setDoc(doc(db,'assets','ui2'),{data});log('تم رفع الصور ('+Math.round(data.length/1024)+' ك.ب).')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.seed=async()=>{try{for(let i=0;i<P.length;i++){const[t,n,v,p,ph,o]=P[i].split('|');await setDoc(doc(db,'places','place-'+(31+i)),{type:t,name:n,village:v,place:p,phone:ph,open24:o=='1'});log('تمت إضافة '+(i+1)+' من '+P.length)}log('خلصنا: تمت إضافة '+P.length+' مكان.')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+</script></body></html>
