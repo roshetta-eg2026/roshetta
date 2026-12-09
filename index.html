@@ -39,12 +39,9 @@ h4{margin:20px 18px 10px;font-size:16px}
 .dt.on{width:22px;background:var(--teal)}
 .cw{position:relative;margin:0 18px}
 .cr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
-.cc{flex:none;width:100%;scroll-snap-align:center;border:0;border-radius:24px;display:flex;align-items:center;gap:10px;padding:0 18px;height:150px;font:inherit;text-align:right;cursor:pointer;color:#17323A}
-.cc .tx{flex:1;display:flex;flex-direction:column;gap:4px;padding-left:6px}
-.cc .tx b{font-size:22px}
-.cc .tx span{font-size:13px;color:#4A6670}
-.ci{width:118px;flex:none;border-radius:18px;background-repeat:no-repeat}
-.ci.em{height:118px;display:grid;place-items:center;font-size:64px}
+.bn{flex:none;width:100%;scroll-snap-align:center;border:0;border-radius:24px;background-color:var(--tint);background-repeat:no-repeat;cursor:pointer;padding:0}
+.cmpw{position:relative;margin:0 18px;border-radius:24px;background-color:var(--tint);background-repeat:no-repeat;overflow:hidden}
+.cmpw button{position:absolute;top:0;bottom:0;width:25%;border:0;background:none;cursor:pointer}
 .ar{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);color:#038E91;font-size:24px;cursor:pointer;z-index:2;line-height:1}
 .svc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 18px}
 .sv{border:0;background:var(--card);border-radius:20px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(1,110,113,.1)}
@@ -141,21 +138,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="md"></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc as fd,getDoc,setDoc,updateDoc,query,where,onSnapshot,writeBatch}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,doc as fd,getDoc,query,where,onSnapshot,writeBatch}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
-const ADMIN="ahmdalhyny54@gmail.com";
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
 const VIL=['كل المناطق','بني مزار','بني علي','حلوة','الخواجة','أبشاق'];
 const CATS=[['باطنة','🩺'],['أطفال','👶'],['عظام','🦴'],['نساء','🤰','نساء وتوليد'],['أسنان','🦷'],['عيون','👁️'],['جلدية','🧴'],['أنف وأذن','👂'],['مسالك','💧','مسالك بولية']];
-const SPECS=['باطنة','أطفال','عظام','نساء وتوليد','أنف وأذن وحنجرة','عيون','أسنان','جلدية','مسالك بولية'];
-const PK={w:1200,h:2384},RC={b1:[0,0,600,288],b2:[600,0,600,288],b3:[0,288,600,288],b4:[600,288,600,288],b5:[0,576,600,288],pn:[900,288,300,288],lg:[600,576,130,130],wm:[740,576,340,95],i1:[0,864,200,200],i2:[200,864,200,200],i3:[400,864,200,200],o1:[0,1064,600,660],o2:[600,1064,600,660],o3:[0,1724,600,660],o4:[600,1724,600,660]};
-const PK2={w:1200,h:266},RC2={st:[0,0,240,240],hs:[600,0,200,200],ch:[800,0,200,200]};
+const PK={w:1200,h:2384},RC={b1:[0,0,600,288],b2:[600,0,600,288],b3:[0,288,600,288],b4:[600,288,600,288],b5:[0,576,600,288],lg:[600,576,130,130],wm:[740,576,340,95],i1:[0,864,200,200],i2:[200,864,200,200],i3:[400,864,200,200],o1:[0,1064,600,660],o2:[600,1064,600,660],o3:[0,1724,600,660],o4:[600,1724,600,660]};
+const PK2={w:1200,h:266},RC2={hs:[600,0,200,200],ch:[800,0,200,200]};
+const PK3={w:1600,h:1200},RC3={b1:[0,0,800,300],b2:[800,0,800,300],b3:[0,300,800,300],b4:[800,300,800,300],cp:[0,600,1600,600]};
 const OB=[{c:'#DAEEF9',t:'مرحباً بك في روشيتا',d:'رفيقك الصحي. ابحث عن الأطباء، احجز مواعيدك، وأدر رعايتك الصحية بسهولة.'},{c:'#D8F2F1',t:'ابحث عن الطبيب المناسب',d:'تصفح التخصصات، اقرأ تقييمات المرضى، واختر أفضل طبيب لاحتياجاتك.'},{c:'#E3E6F9',t:'احجز في خطوات بسيطة',d:'اختر الوقت المناسب لك واحجز زيارتك، بدون انتظار وبدون متاعب.'},{c:'#DAEEF9',t:'كل رعايتك في تطبيق واحد',d:'حجز الدكاترة، طلبات الصيدلية، التحاليل والأشعة، كلها في مكان واحد.'}];
 const PC={ph:'#1E8E4E',lb:'#2B93D1',xr:'#4B5FC9',hs:'#D6455D'},PI={ph:'💊',lb:'🔬',xr:'🦴',hs:'🏥'},PT={ph:'الصيدليات',lb:'معامل التحاليل',xr:'مراكز الأشعة',hs:'المستشفيات والوحدات الصحية'};
-const S={view:localStorage.getItem('rsh_ob')?'home':'onb',ob:0,vil:'',cat:'',q:'',d:null,day:0,slot:null,pay:'cash',user:null,prof:null,mode:'login',pt:'ph',rx:0};
-let DOCS=[],PL=[],TK=new Set(),BK=[],ALLD=[],unS=null,unB=null,unA=null,loadErr='',first=true,SP=null,CI=0,AC=null;
+const S={view:localStorage.getItem('rsh_ob')?'home':'onb',ob:0,vil:'',cat:'',q:'',d:null,day:0,slot:null,pay:'cash',user:null,pt:'ph',rx:0};
+let DOCS=[],PL=[],TK=new Set(),loadErr='',SP=null,CI=0,AC=null,unS=null;
 const $=id=>document.getElementById(id);
 const AR=new Intl.NumberFormat('ar-EG');
 const n=x=>AR.format(x);
@@ -169,9 +165,8 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const icon=s=>{for(const c of CATS)if(String(s).indexOf(c[0])>-1)return c[1];return'🩺'};
 const LS=()=>{try{return JSON.parse(localStorage.getItem('rsh_m')||'[]')}catch(e){return[]}};
 const wa=p=>{p=String(p).replace(/\D/g,'');return p[0]=='0'?'2'+p:p};
-const isAdmin=()=>S.user&&S.user.email&&S.user.email.toLowerCase()==ADMIN;
-const mk=(P,v)=>k=>{const R=P==PK?RC:RC2,[x,y,w,h]=R[k];return `aspect-ratio:${w}/${h};background-image:var(${v});background-size:${P.w/w*100}% ${P.h/h*100}%;background-position:${x/(P.w-w)*100}% ${y/(P.h-h)*100}%`};
-const fl=mk(PK,'--pk'),fl2=mk(PK2,'--pk2');
+const mk=(P,R,v)=>k=>{const[x,y,w,h]=R[k];return `aspect-ratio:${w}/${h};background-image:var(${v});background-size:${P.w/w*100}% ${P.h/h*100}%;background-position:${x/(P.w-w)*100}% ${y/(P.h-h)*100}%`};
+const fl=mk(PK,RC,'--pk'),fl2=mk(PK2,RC2,'--pk2'),fl3=mk(PK3,RC3,'--pk3');
 function pho(d,z){const i=d.ph;if(SP&&i!=null){const c=SP.cols,r=SP.rows;return `<div class="ph" style="width:${z}px;height:${z}px;background-image:var(--sp);background-size:${c*z}px ${r*z*4/3}px;background-position:${-(i%c)*z}px ${-Math.floor(i/c)*z*4/3}px"></div>`}
  return `<div class="ph" style="width:${z}px;height:${z}px;display:grid;place-items:center;font-size:${Math.round(z*.45)}px">${icon(d.spec)}</div>`}
 function bigBg(d){const i=d.ph;if(SP&&i!=null){const c=SP.cols,r=SP.rows;return `background-image:var(--sp);background-size:${c*100}% ${r*100}%;background-position:${c>1?(i%c)/(c-1)*100:0}% ${r>1?Math.floor(i/c)/(r-1)*100:0}%`}return 'background:linear-gradient(160deg,#016E71,#34C7C4)'}
@@ -180,21 +175,16 @@ function tick(f,d,v){try{AC=AC||new(window.AudioContext||window.webkitAudioConte
 document.addEventListener('click',e=>{if(e.target.closest('button,a,.pay'))tick()},true);
 function chime(){tick(660,.12,.1);setTimeout(()=>tick(880,.18,.1),120)}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',6000)}
-function beep(){tick(880,.5,.2)}
-function msg(e){const c=e&&e.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return'الإيميل أو الباسورد غلط.';if(/email-already/.test(c))return'الإيميل ده مسجل قبل كده.';if(/weak-password/.test(c))return'الباسورد ضعيف (٦ حروف على الأقل).';if(/network/.test(c))return'مفيش إنترنت.';if(/permission/.test(c))return'مفيش صلاحية لده.';return'حصلت مشكلة. جرّب تاني.'}
 function rr(){if(['home','clinics','doc','onb','top'].includes(S.view)&&!document.activeElement.matches('input'))render()}
-
-getDoc(fd(db,'assets','sprite')).then(s=>{if(s.exists()){SP=s.data();window.SPm=SP;document.documentElement.style.setProperty('--sp','url("'+SP.data+'")');rr()}}).catch(()=>{});
-getDoc(fd(db,'assets','ui')).then(s=>{if(s.exists()){document.documentElement.style.setProperty('--pk','url("'+s.data().data+'")');rr()}}).catch(()=>{});
-getDoc(fd(db,'assets','ui2')).then(s=>{if(s.exists()){document.documentElement.style.setProperty('--pk2','url("'+s.data().data+'")');rr()}}).catch(()=>{});
+const setCss=(v,u)=>document.documentElement.style.setProperty(v,'url("'+u+'")');
+getDoc(fd(db,'assets','sprite')).then(s=>{if(s.exists()){SP=s.data();window.SPm=SP;setCss('--sp',SP.data);rr()}}).catch(()=>{});
+getDoc(fd(db,'assets','ui')).then(s=>{if(s.exists()){setCss('--pk',s.data().data);rr()}}).catch(()=>{});
+getDoc(fd(db,'assets','ui2')).then(s=>{if(s.exists()){setCss('--pk2',s.data().data);rr()}}).catch(()=>{});
+getDoc(fd(db,'assets','ui3')).then(s=>{if(s.exists()){setCss('--pk3',s.data().data);rr()}}).catch(()=>{});
 onSnapshot(collection(db,'places'),s=>{PL=s.docs.map(x=>({id:x.id,...x.data()}));if(S.view=='places')plst()},()=>{});
 onSnapshot(query(collection(db,'doctors'),where('active','==',true)),s=>{DOCS=s.docs.map(x=>({id:x.id,...x.data()}));loadErr='';if(S.view=='clinics')lst();else if(S.view=='home'||S.view=='top')render()},e=>{loadErr='مش قادر أحمّل الدكاترة. اتأكد من النت.';if(S.view=='clinics')lst()});
-
 function subSlots(){unS&&unS();TK=new Set();const D=dt(S.day);unS=onSnapshot(query(collection(db,'slots'),where('doctorId','==',S.d.id),where('date','==',key(D))),s=>{TK=new Set(s.docs.map(x=>x.data().min));if(S.view=='doc')grid()},()=>{if(S.view=='doc')grid()})}
-function startBookings(){unB&&unB();unB=null;if(!S.prof||!S.prof.active)return;first=true;unB=onSnapshot(query(collection(db,'bookings'),where('doctorId','==',S.user.uid)),s=>{BK=s.docs.map(x=>({id:x.id,...x.data()}));if(!first)s.docChanges().forEach(c=>{if(c.type=='added'){const b=c.doc.data();beep();toast('🔔 حجز جديد: '+b.name+' – '+tm(b.min)+' – '+b.label)}});first=false})}
-onAuthStateChanged(auth,async u=>{S.user=u;S.prof=null;unB&&unB();unB=null;BK=[];
- if(u&&!isAdmin()&&!u.isAnonymous){try{const s=await getDoc(fd(db,'doctors',u.uid));S.prof=s.exists()?s.data():null}catch(e){}startBookings()}
- render()});
+onAuthStateChanged(auth,u=>{S.user=u;render()});
 
 function pushH(){history.pushState({v:S.view,d:S.d&&S.d.id,day:S.day,slot:S.slot,pt:S.pt,rx:S.rx},'')}
 function go(v){if(v=='dash')return;S.slot=null;if(v!==S.view){S.view=v;pushH()}render();scrollTo(0,0)}
@@ -211,6 +201,7 @@ function setDay(i){S.day=i;S.slot=null;subSlots();render()}
 function pick(m){S.slot=m;grid();cbtn()}
 function setVil(v){S.vil=v=='كل المناطق'?'':v;render()}
 function setCat(c){S.cat=S.cat==c?'':c;render()}
+function cp(c){S.cat=c;render();const e=$('cnt');e&&e.scrollIntoView({behavior:'smooth',block:'center'})}
 function cs(el){CI=Math.round(Math.abs(el.scrollLeft)/el.clientWidth);dots()}
 function dots(){document.querySelectorAll('#dts .dt').forEach((d,i)=>d.classList.toggle('on',i==CI))}
 function cn(d){const e=$('cr');if(e)e.scrollBy({left:-d*e.clientWidth*.92,behavior:'smooth'})}
@@ -245,7 +236,7 @@ async function confirmB(){
  try{const w=writeBatch(db);w.set(fd(db,'slots',id),{doctorId:S.d.id,date,min});w.set(fd(db,'bookings',id),b);await w.commit();
   const m=LS();m.push({id,docName:S.d.name,label,min,name:nm,pay:S.pay,date});try{localStorage.setItem('rsh_m',JSON.stringify(m))}catch(e){}
   S.last=b;S.view='done';history.replaceState({v:'done'},'');render();chime();scrollTo(0,0)}
- catch(e){er.textContent=/permission/.test(e.code||'')?'الميعاد ده اتحجز حالاً. اختار ميعاد تاني.':msg(e);if(/permission/.test(e.code||'')){S.slot=null;S.view='doc';subSlots();render()}}}
+ catch(e){er.textContent=/permission/.test(e.code||'')?'الميعاد ده اتحجز حالاً. اختار ميعاد تاني.':'حصلت مشكلة. جرّب تاني.';if(/permission/.test(e.code||'')){S.slot=null;S.view='doc';subSlots();render()}}}
 const PAYL={cash:'هيدفع في العيادة',vcash:'فودافون كاش',online:'دفع أونلاين'};
 const NV=[['home','الرئيسية','<path d="M3 11l9-8 9 8v10H3z"/>'],['mine','حجوزاتي','<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'],['dash','للدكتور','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>']];
 function nv(){const act=['home','clinics','places','doc','form','done','top'].includes(S.view)?'home':S.view=='mine'?'mine':'dash';$('nv').innerHTML=NV.map(x=>`<button class="${x[0]==act?'on':''}" onclick="go('${x[0]}')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${x[2]}</svg><br>${x[1]}</button>`).join('')}
@@ -254,10 +245,9 @@ function render(){const a=$('app'),v=S.view;let h='';
  $('nv').style.display=v=='onb'?'none':'flex';a.style.paddingBottom=v=='onb'?'0':'';nv();
  if(v=='onb'){const o=OB[S.ob];h=`<div class="ob" style="background:${o.c}"><div class="obt"><span class="wm" style="${fl('wm')}"></span><button class="skip" onclick="obDone()">تخطي</button></div><div class="obi" style="${fl('o'+(S.ob+1))}"></div><div class="obc"><h2>${o.t}</h2><p>${o.d}</p><div class="obf"><div class="dots" style="margin:0">${OB.map((_,i)=>`<i class="dt${i==S.ob?' on':''}"></i>`).join('')}</div><button class="pill" onclick="obNext()">${S.ob==3?'ابدأ الآن':'التالي'} ‹</button></div></div></div>`}
  if(v=='home'){const top=DOCS.filter(d=>d.ph!=null).sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,4);
-  const CC=[['دكتور باطنة','استشارتك دقيقة .. لحياة أفضل','linear-gradient(100deg,#D6F2F1,#BFE9EA)',`<div class="ci" style="${fl2('st')}"></div>`],['دكتور نساء وتوليد','رعاية آمنة لك ولطفلك','linear-gradient(100deg,#FBE3EF,#F6D2E4)','<div class="ci em">🤰</div>'],['بنادول','مسكن وخافض للحرارة .. اسأل عنه في الصيدلية','linear-gradient(100deg,#DCEBFA,#C9DFF6)',`<div class="ci" style="${fl('pn')}"></div>`],['صيدلية قريبة','أقرب صيدلية ليك في منطقتك','linear-gradient(100deg,#DDF5E8,#C8EFD9)',`<div class="ci" style="${fl('i2')}"></div>`]];
   h=`<div class="hdr"><div class="hr"><span class="lg" style="${fl('lg')}"></span><div class="t"><b>أهلاً بك 👋</b><br><span>صحتك أولاً .. راحتك تهمنا</span></div><button class="bell" aria-label="الإشعارات" onclick="toast('مفيش إشعارات جديدة')">🔔</button></div><form class="hs" onsubmit="return hq(event)"><input id="hq" placeholder="ابحث عن دكتور أو دواء أو خدمة..." autocomplete="off"><button aria-label="بحث">🔍</button></form></div>
   <div class="car" id="car" onscroll="cs(this)">${['b1','b2','b3','b4','b5'].map(k=>`<div class="sl" style="${fl(k)}"></div>`).join('')}</div><div class="dots" id="dts">${[0,1,2,3,4].map(i=>`<i class="dt${i==CI?' on':''}"></i>`).join('')}</div>
-  <h4>بتدور على إيه النهارده؟</h4><div class="cw"><button class="ar" style="left:8px" onclick="cn(1)" aria-label="التالي">‹</button><div class="cr" id="cr">${CC.map((c,i)=>`<button class="cc" style="background:${c[2]}" onclick="cc(${i})"><div class="tx"><b>${c[0]}</b><span>${c[1]}</span></div>${c[3]}</button>`).join('')}</div><button class="ar" style="right:8px" onclick="cn(-1)" aria-label="السابق">›</button></div>
+  <h4>بتدور على إيه النهارده؟</h4><div class="cw"><button class="ar" style="left:8px" onclick="cn(1)" aria-label="التالي">‹</button><div class="cr" id="cr">${['b1','b2','b3','b4'].map((k,i)=>`<button class="bn" style="${fl3(k)}" onclick="cc(${i})" aria-label="بانر"></button>`).join('')}</div><button class="ar" style="right:8px" onclick="cn(-1)" aria-label="السابق">›</button></div>
   <h4>خدماتنا الطبية</h4>
   <div class="svc"><button class="sv" onclick="S.cat='';S.q='';go('clinics')"><i style="${fl('i1')}"></i>العيادات</button><button class="sv" onclick="goP('ph')"><i style="${fl('i2')}"></i>الصيدلية</button><button class="sv" onclick="goP('xr')"><i style="${fl('i3')}"></i>الأشعة</button><button class="sv" onclick="goP('lb')"><i>🔬</i>المعامل</button><button class="sv" onclick="goP('hs')"><i style="${fl2('hs')}"></i>المستشفيات</button><button class="sv" onclick="go('top')"><i style="${fl2('ch')}"></i>الأكثر طلباً</button></div>
   <div class="rxs"><div class="ic">🧾</div><div class="tx"><b>معاك روشتة؟</b><span class="sub">صوّرها والصيدلي يجهّز طلبك.</span></div><button class="pill" onclick="goP('ph',1)">📷 صوّر</button></div>
@@ -266,6 +256,7 @@ function render(){const a=$('app'),v=S.view;let h='';
  if(v=='clinics'){h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">العيادات</div><p class="sub">اختار منطقتك والتخصص</p></header><div class="sbox pad" style="margin-top:10px"><input type="text" placeholder="ابحث باسم الدكتور أو التخصص" value="${esc(S.q)}" oninput="S.q=this.value;lst()"></div>
  <h4>المنطقة</h4><div class="chips">${VIL.map(x=>`<button class="chip${(S.vil||'كل المناطق')==x?' on':''}" onclick="setVil('${x}')">${x}</button>`).join('')}</div>
  <h4>التخصصات</h4><div class="tiles">${CATS.map(c=>`<button class="tile${S.cat==c[0]?' on':''}" onclick="setCat('${c[0]}')"><span>${c[1]}</span>${c[2]||c[0]}</button>`).join('')}</div>
+ <h4>بتشتكي من إيه؟</h4><div class="cmpw" style="${fl3('cp')}">${['باطنة','نساء','أطفال','قلب'].map((c,i)=>`<button style="left:${i*25}%" onclick="cp('${c}')" aria-label="${c}"></button>`).join('')}</div>
  <h4 id="cnt"></h4><div class="pad"><div id="lst"></div></div>`}
  if(v=='places'){h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">${PI[S.pt]} ${PT[S.pt]}</div><p class="sub">${S.rx?'اختار الصيدلية وابعتلها صورة الروشتة':'الأقرب لك في منطقتك'}</p></header><div class="chips" style="margin-top:10px">${VIL.map(x=>`<button class="chip${(S.vil||'كل المناطق')==x?' on':''}" onclick="setVil('${x}')">${x}</button>`).join('')}</div><div class="pad" id="pl"></div>`}
  if(v=='doc'){const d=S.d,off=[6,0,1,2,3,4,5],nm=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'];
@@ -281,7 +272,7 @@ function render(){const a=$('app'),v=S.view;let h='';
  if(v=='mine'){const m=LS().slice().reverse();h=`<header><div class="logo">حجوزاتي</div><p class="sub">الحجوزات اللي عملتها من التليفون ده</p></header><div class="pad">${m.length?m.map(b=>`<div class="bk"><b>${esc(b.docName)}</b><br>${b.label} – ${tm(b.min)}<br><span class="sub">${esc(b.name)} · ${PAYL[b.pay]||b.pay}</span></div>`).join(''):'<div class="empty">مفيش حجوزات لسه.</div>'}</div>`}
  a.innerHTML=h;if(v=='clinics')lst();if(v=='places')plst();if(v=='doc'){grid();cbtn()}}
 
-Object.assign(window,{S,go,goP,back,openDoc,setDay,pick,setVil,setCat,toForm,setPay,confirmB,render,lst,rx,cm,cs,cn,cc,hq,obNext,obDone,toast});
+Object.assign(window,{S,go,goP,back,openDoc,setDay,pick,setVil,setCat,cp,toForm,setPay,confirmB,render,lst,rx,cm,cs,cn,cc,hq,obNext,obDone,toast});
 render();
 </script>
 <script type="module" src="panel.js"></script>
