@@ -10,9 +10,14 @@ const VIL=['بني مزار','بني علي','حلوة','الخواجة','أبش
 const ROLES={patient:['مريض','🙂'],doctor:['دكتور','🩺'],pharmacy:['صيدلية','💊'],lab:['معمل تحاليل','🔬']};
 const DAYS=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'],DG=[6,0,1,2,3,4,5];
 const ST={active:['مفعّل','#16A06A'],pending:['مستني الموافقة','#D9822B'],suspended:['موقوف','#E0527A'],rejected:['مرفوض','#E0527A']};
+const GRN='#16A06A',RED='#E0384F';
 let X={me:null,admin:false,ent:null,tid:null,sub:'doctor',BK:[],U:[],D:[],P:[],AB:[],step:0,role:null,open:false,gs:0,off:null,photo:'',ok:0,q:'',sp:'d',sd:'',cper:'w',ad:''};
 let unE=null,unB=null,unA=[];
 const css=document.createElement('style');css.textContent=`
+.cw{margin:0!important}.cr{margin:0 18px}
+.ar{background:none!important;box-shadow:none!important;width:18px!important;height:56px!important;border-radius:0!important;color:#038E91!important;font-size:30px!important;padding:0!important;font-weight:700;overflow:visible}
+.cw>.ar:first-child{left:0!important}.cw>.ar:last-child{right:0!important}
+.cmpw{background-position:0 100%!important}
 #gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none}
 #px{position:fixed;left:0;right:0;top:0;bottom:64px;z-index:5;background:#F4F1FF;overflow:auto;display:none}nav{z-index:6}
 .in{max-width:480px;margin:0 auto;padding-bottom:24px}
@@ -38,7 +43,7 @@ const css=document.createElement('style');css.textContent=`
 .kp3{background:#F4F1FF;border-radius:16px;padding:10px 4px;text-align:center}.kp3 b{display:block;font-size:18px}.kp3 small{font-size:11px;color:#6E67A0}.kp3 em{font-style:normal;font-size:12px;color:#16A06A;font-weight:700}
 .dn{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none}.dn>div{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.2;font-size:18px}
 .bs{display:flex;align-items:flex-end;gap:6px;height:150px}.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:#6E67A0;cursor:pointer;text-align:center;line-height:1.25}.bc i{display:block;width:16px}
-.lbl{display:flex}.lbl span{flex:1;text-align:center;font-size:10px;color:#6E67A0;line-height:1.25}
+.lbl{display:flex}.lbl span{text-align:center;font-size:10px;color:#6E67A0;line-height:1.25;overflow:visible;white-space:nowrap}.lbl span b{color:#1F1A44;font-size:11px}
 .ttl{margin:14px 0 6px;font-weight:700}
 .rp{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0ECFF}.rp:last-child{border:0}.rp .tm{min-width:64px;font-weight:700;font-size:13px;color:#5B3FD0}.rp .x{flex:1;line-height:1.35}.rp small{color:#6E67A0}
 .sb{display:inline-block;border-radius:10px;padding:2px 10px;font-size:12px;font-weight:700}.sb.g{background:#E3F6EA;color:#16A06A}.sb.p{background:#EDE7FF;color:#5B3FD0}.sb.r{background:#FFE3E8;color:#C2335A}
@@ -76,10 +81,11 @@ function dayData(d,k,B){const r=dm(d.id+'|'+k),T0=key(new Date()),now=new Date()
 function hourC(D,d){const a=[],c=[],L=[];for(let h=d.from||17;h<(d.to||21);h++){a.push(D.rows.filter(x=>!x.c&&Math.floor(x.m/60)==h).length);c.push(D.rows.filter(x=>x.c&&Math.floor(x.m/60)==h).length);L.push(hl(h))}return{a,c,L}}
 const rowP=x=>`<div class="rp"><div class="tm">${tm(x.m)}</div><div class="x"><b>${esc(x.n)}</b><br><small>${esc(x.p)}${x.real?'':' · تجريبي'}</small></div><span class="sb ${x.st=='ملغي'?'r':x.st=='مكتمل'?'g':'p'}">${x.st}</span></div>`;
 const bars3=(a,c,L,cl)=>{const m=Math.max(...a.map((v,i)=>v+c[i]),1);return `<div class="bs">${a.map((v,i)=>`<div class="bc"${cl?` onclick="${cl[i]}"`:''}><b style="font-size:12px;color:#1F1A44">${n(v+c[i])}</b><div style="display:flex;flex-direction:column;justify-content:flex-end;height:96px;align-items:center"><i style="height:${c[i]/m*92}px;background:#F4A3B8;border-radius:4px 4px 0 0"></i><i style="height:${Math.max(3,v/m*92)}px;background:#5B3FD0;${c[i]?'':'border-radius:4px 4px 0 0'}"></i></div>${L[i]}</div>`).join('')}</div><p style="margin:8px 0 0;font-size:12px;color:#6E67A0"><span style="color:#5B3FD0">● فعلية</span> <span style="color:#E0527A">● ملغية</span> · الرقم فوق العمود = إجمالي الحجوزات</p>`};
-function cchart(vals,L,seed){const r=dm(seed),W=340,H=150,N=vals.length,bw=W/N,mx=Math.max(...vals,1)*1.18,Y=v=>H-6-v/mx*(H-26);let s='';
- vals.forEach((v,i)=>{const o=i?vals[i-1]:v*.9,u=v>=o,col=u?'#16A06A':'#5B3FD0',x=(N-1-i)*bw+bw/2,hi=Math.max(o,v)+mx*.04*r(),lo=Math.max(0,Math.min(o,v)-mx*.04*r());
-  s+=`<line x1="${x}" x2="${x}" y1="${Y(hi)}" y2="${Y(lo)}" stroke="${col}" stroke-width="1.5"/><rect x="${x-bw*.28}" y="${Y(Math.max(o,v))}" width="${bw*.56}" height="${Math.max(3,Math.abs(Y(o)-Y(v)))}" rx="2" fill="${col}"/><text x="${x}" y="${Math.max(10,Y(hi)-4)}" font-size="${N>8?8:10}" text-anchor="middle" fill="#1F1A44" font-weight="700">${n(v)}</text>`});
- return `<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg><div class="lbl">${L.map(l=>`<span>${l}</span>`).join('')}</div>`}
+function stockH(C,G,W){if(!C.length)return '<p style="color:#6E67A0">مفيش بيانات.</p>';const H=170,mn=Math.min(...C.map(x=>x.l)),mx=Math.max(...C.map(x=>x.h)),pd=(mx-mn)*.1||2,lo=mn-pd,hi=mx+pd,Y=v=>(H-(v-lo)/(hi-lo)*H).toFixed(1),bw=W/C.length;let s='';
+ for(let i=1;i<4;i++)s+=`<line x1="0" x2="${W}" y1="${H*i/4}" y2="${H*i/4}" stroke="#E6E0FF" stroke-width="1"/>`;
+ s+=`<line x1="0" x2="${W}" y1="${Y(C[0].o)}" y2="${Y(C[0].o)}" stroke="#B8B2D8" stroke-dasharray="4 4"/>`;
+ C.forEach((c,i)=>{const x=(i*bw+bw/2).toFixed(1),col=c.off?'#C9C4E4':c.c>=c.o?GRN:RED,top=Y(Math.max(c.o,c.c)),bh=Math.max(2,Math.abs(Y(c.o)-Y(c.c)));s+=`<line x1="${x}" x2="${x}" y1="${Y(c.h)}" y2="${Y(c.l)}" stroke="${col}" stroke-width="1.2"/><rect x="${(x-bw*.32).toFixed(1)}" y="${top}" width="${(bw*.64).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${col}"/>`});
+ return `<div style="direction:ltr"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg><div class="lbl" style="direction:ltr">${G.map(g=>`<span style="flex:${g.n}">${g.t}</span>`).join('')}</div></div>`}
 function av(e,z,over){if(over)return `<div class="av3" style="width:${z}px;height:${z}px">${over}</div>`;
  if(e&&X.me&&e.id==X.me.id&&X.photo)return `<div class="av3" style="width:${z}px;height:${z}px;background-image:url(${X.photo});background-size:cover;background-position:center"></div>`;
  const S0=window.SPm;if(S0&&e&&e.ph!=null){const c=S0.cols,r=S0.rows,i=e.ph;return `<div class="av3" style="width:${z}px;height:${z}px;background-image:var(--sp);background-size:${c*z}px ${r*z*4/3}px;background-position:${-(i%c)*z}px ${-Math.floor(i/c)*z*4/3}px"></div>`}
@@ -162,11 +168,23 @@ function statsH(d,B){const T0=key(new Date()),k=X.sd||T0;
   const tt=G.map(g=>g.a+g.c),bi=tt.indexOf(Math.max(...tt));
   h+=`<p class="ttl">${new Date(y,mo,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}</p><div class="kpi3">${k3(n(tot),'إجمالي الشهر')}${k3(n(tot-cn),'فعلية')}${k3(n(cn),'ملغية')}</div><p class="ttl">الحجوزات كل أسبوع</p>${bars3(G.map(g=>g.a),G.map(g=>g.c),G.map(g=>n(g.s)+'–'+n(g.e)))}<p style="font-size:13px;color:#6E67A0;margin:8px 0 0">الأكتر حجزاً: الأيام ${n(G[bi].s)}–${n(G[bi].e)} (${n(tt[bi])} حجز)</p>`}
  return h+'<p style="font-size:12px;color:#6E67A0;margin:10px 0 0">الحجوزات الحقيقية بتتحسب مع بيانات تجريبية.</p></div>'}
-function trendH(d,B){const T0=key(new Date()),k=X.sd||T0;let v,L,note='';
- if(X.cper=='d'){const H=hourC(dayData(d,k,B),d);v=H.a.map((x,i)=>x+H.c[i]);L=H.L;note='الحجوزات ساعة بساعة يوم '+k}
- else if(X.cper=='w'){const s=wsat(k),W=[...Array(7)].map((_,i)=>dayData(d,addD(s,i),B).total);v=W;L=W.map((_,i)=>DAYS[i].slice(0,3)+'<br>'+dnum(addD(s,i)));const mx=Math.max(...W),mn=Math.min(...W);note=`الأكتر حجزاً: ${DAYS[W.indexOf(mx)]} (${n(mx)}) · الأقل: ${DAYS[W.indexOf(mn)]} (${n(mn)})`}
- else{const y=+k.slice(0,4),mo=+k.slice(5,7)-1;v=[];L=[];for(let j=5;j>=0;j--){const m0=new Date(y,mo-j,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();let t=0;for(let i=1;i<=dim;i++)t+=dayData(d,key(new Date(m0.getFullYear(),m0.getMonth(),i)),B).total;v.push(t);L.push(m0.toLocaleDateString('ar-EG',{month:'short'}))}note='إجمالي الحجوزات في آخر ٦ شهور'}
- return `<div class="cdp"><h5>اتجاه الحجوزات</h5>${tabs3(X.cper,'X_cper')}${cchart(v,L,d.id+X.cper+k)}<p style="font-size:13px;color:#6E67A0;margin:8px 0 0">${note}</p></div>`}
+function trendH(d,B){const T0=key(new Date()),k=X.sd||T0,f=d.from||17,t=d.to||21,u=2.5,C=[],G=[];let note='',bk=0,cap=0;
+ const cd=(o,c,r,off)=>({o,c,h:Math.max(o,c)+r()*1.6,l:Math.min(o,c)-r()*1.6,off});
+ if(X.cper=='d'){const D=dayData(d,k,B),S=new Set(D.rows.filter(x=>!x.c).map(x=>x.m)),r=dm(d.id+k+'d');let lv=100;
+  for(let m=f*60;m<t*60;m+=15){const up=S.has(m),o=lv;lv+=up?u:-u;C.push(cd(o,lv,r));cap++;if(up)bk++}
+  for(let h=f;h<t;h++)G.push({t:hl(h),n:4});note='كل شمعة = ربع ساعة. أخضر طالع = اتحجز · أحمر نازل = فاضي. يوم '+k}
+ else if(X.cper=='w'){const s=wsat(k),r=dm(d.id+s+'w');let lv=100;
+  for(let i=0;i<7;i++){const dk=addD(s,i),D=dayData(d,dk,B),off=new Date(dk+'T12:00:00').getDay()==d.off;let tot=0;
+   for(let h=f;h<t;h++){const c=D.rows.filter(x=>!x.c&&Math.floor(x.m/60)==h).length,o=lv;if(!off){tot+=c;bk+=c;cap+=4;lv+=(c-2)*u*.6}C.push(cd(o,lv,r,off))}
+   G.push({t:DAYS[i].slice(0,3)+'<br><b>'+(off?'أجازة':n(tot))+'</b>',n:Math.max(1,t-f)})}
+  note='كل يوم = شموع بعدد ساعات الشغل، والرقم تحت اليوم = حجوزاته. أخضر = ساعة أحسن من المتوسط · أحمر = أقل'}
+ else{const y=+k.slice(0,4),mo=+k.slice(5,7)-1,dim=new Date(y,mo+1,0).getDate(),mid=f+Math.floor((t-f)/2),r=dm(d.id+y+'-'+mo+'m');let lv=100;
+  for(let i=1;i<=dim;i++){const dd=new Date(y,mo,i),D=dayData(d,key(dd),B),off=dd.getDay()==d.off,P=D.rows.filter(x=>!x.c);
+   [[f,mid],[mid,t]].forEach(q=>{const sl=(q[1]-q[0])*4,c=P.filter(x=>Math.floor(x.m/60)>=q[0]&&Math.floor(x.m/60)<q[1]).length,o=lv;if(!off){cap+=sl;bk+=c;lv+=(c-sl/2)*u*.5}C.push(cd(o,lv,r,off))});
+   G.push({t:(i==1||i%5==0)?n(i):'',n:2})}
+  note='شمعتين لكل يوم (أول الشغل وآخره) على مدار الشهر. أخضر = أحسن من المتوسط · أحمر = أقل'}
+ const pc=cap?Math.round(bk/cap*100):0;
+ return `<div class="cdp"><h5>اتجاه الحجوزات</h5>${tabs3(X.cper,'X_cper')}<div class="kpi3" style="margin-bottom:10px">${k3(n(bk),'محجوز')}${k3(n(Math.max(0,cap-bk)),'فاضي')}${k3(n(pc)+'٪','الإشغال')}</div>${stockH(C,G,340)}<p style="font-size:12px;color:#6E67A0;margin:8px 0 0">${note} · بيانات تجريبية مع الحجوزات الحقيقية.</p></div>`}
 function docR(d,adm){const r=dm(d.id),T0=key(new Date()),off=X.off==null?d.off:X.off,B=X.BK,up=B.filter(b=>b.date>=T0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.min-b.min);
  const tot=7*(8+Math.floor(r()*6)),cp=72+Math.floor(r()*12),cn=4+Math.floor(r()*6),rt=(4.3+r()*.6).toFixed(1),td=dayData(d,T0,B).total,mn=new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
  const vac=(d.vac||[]).slice().sort();
