@@ -37,12 +37,13 @@ h4{margin:20px 18px 10px;font-size:16px}
 .dots{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
 .dt{width:8px;height:8px;border-radius:4px;background:var(--line);display:block;transition:width .2s}
 .dt.on{width:22px;background:var(--teal)}
-.cw{position:relative;margin:0 18px}
-.cr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.cw{position:relative;margin:0}
+.cr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;margin:0 18px}
 .bn{flex:none;width:100%;scroll-snap-align:center;border:0;border-radius:24px;background-color:var(--tint);background-repeat:no-repeat;cursor:pointer;padding:0}
-.cmpw{position:relative;margin:0 18px;border-radius:24px;background-color:var(--tint);background-repeat:no-repeat;overflow:hidden}
+.cmpw{position:relative;margin:0 18px;border-radius:24px;background-color:var(--tint);background-repeat:no-repeat;background-position:0 100%;overflow:hidden}
 .cmpw button{position:absolute;top:0;bottom:0;width:25%;border:0;background:none;cursor:pointer}
-.ar{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);color:#038E91;font-size:24px;cursor:pointer;z-index:2;line-height:1}
+.ar{position:absolute;top:50%;transform:translateY(-50%);width:18px;height:56px;border-radius:0;border:0;background:none;box-shadow:none;color:#038E91;font-size:30px;cursor:pointer;z-index:2;line-height:1;padding:0;font-weight:700}
+.cw>.ar:first-child{left:0}.cw>.ar:last-child{right:0}
 .svc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 18px}
 .sv{border:0;background:var(--card);border-radius:20px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(1,110,113,.1)}
 .sv i{width:62px;height:62px;display:grid;place-items:center;font-size:38px;font-style:normal;background-repeat:no-repeat}
@@ -50,7 +51,7 @@ h4{margin:20px 18px 10px;font-size:16px}
 .rxs .ic{width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;flex:none}
 .rxs .tx{flex:1;line-height:1.5}
 .pill{border:0;background:var(--teal);color:#fff;font:inherit;font-weight:700;border-radius:14px;padding:11px 18px;cursor:pointer}
-.rkb{position:absolute;top:2px;left:14px;background:#FFE08A;color:#7A5300;font-weight:700;font-size:12px;border-radius:10px;padding:1px 8px}
+.rkb{position:absolute;top:-6px;right:20px;background:#FFE08A;color:#7A5300;font-weight:700;font-size:12px;border-radius:10px;padding:1px 8px;z-index:2}
 .ob{min-height:100vh;display:flex;flex-direction:column}
 .obt{display:flex;justify-content:space-between;align-items:center;padding:18px 20px}
 .wm{width:130px;display:block;background-repeat:no-repeat}
@@ -67,14 +68,11 @@ h4{margin:20px 18px 10px;font-size:16px}
 .tile{border:0;background:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink);cursor:pointer}
 .tile span{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:28px;background:var(--tint)}
 .tile.on span{outline:3px solid var(--teal)}
-.doc{display:flex;gap:12px;align-items:center;background:var(--card);border:0;border-radius:20px;padding:14px;margin:12px 0;cursor:pointer;width:100%;text-align:right;font:inherit;color:inherit;box-shadow:0 2px 10px rgba(1,110,113,.1)}
 .ph{flex:none;border-radius:50%;background-color:var(--tint);background-repeat:no-repeat}
+.pc{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(1,110,113,.1)}
 .inf{flex:1;display:flex;flex-direction:column;gap:2px}
 .inf b{font-size:16px}
-.rk{font-size:13px;color:var(--teal);font-weight:500}
 .loc,.mt{font-size:12px;color:var(--mute)}
-.bk2{background:var(--teal);color:#fff;font-weight:700;font-size:14px;padding:12px 16px;border-radius:14px}
-.pc{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(1,110,113,.1)}
 .pl{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px}
 .b24{align-self:flex-start;background:#E3F4E9;color:#1E8E4E;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -90,9 +88,6 @@ h4{margin:20px 18px 10px;font-size:16px}
 .stat b{display:block;font-size:17px;color:var(--teal)}
 .stat span{font-size:11px;color:var(--mute)}
 .box{background:var(--card);border-radius:18px;padding:14px;margin:0 18px}
-.dys{display:flex;gap:6px;padding:0 18px}
-.dy{flex:1;text-align:center;padding:8px 0;border-radius:12px;font-size:12px;background:var(--tint);color:var(--teal)}
-.dy.off{background:var(--dis);color:var(--mute)}
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 10px}
 .day{flex:none;min-width:64px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer}
 .day small{display:block;color:var(--mute)}
@@ -124,11 +119,90 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--l
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:480px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;padding:10px 4px;background:none;border:0;font:inherit;font-size:12px;font-weight:500;color:var(--mute);cursor:pointer;line-height:1.3}
 nav button.on{color:var(--teal);font-weight:700}
-#toast{position:fixed;top:12px;left:12px;right:12px;max-width:456px;margin:0 auto;background:#016E71;color:#fff;padding:14px;border-radius:12px;font-weight:700;display:none;z-index:30}
+#toast{position:fixed;top:12px;left:12px;right:12px;max-width:456px;margin:0 auto;background:#016E71;color:#fff;padding:14px;border-radius:12px;font-weight:700;display:none;z-index:60}
 .mdb{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8;display:flex;align-items:flex-end;justify-content:center}
 .mds{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px 26px}
 .mds h3{margin:0 0 8px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+/* ===== الإضافات الجديدة ===== */
+.hero{position:relative;overflow:hidden;color:#fff;padding:14px 18px 18px;background:linear-gradient(120deg,#016E71,#01A6AA,#06857F,#016E71);background-size:300% 300%;animation:gm 16s ease-in-out infinite;border-radius:0 0 30px 30px}
+@keyframes gm{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero::before,.hero::after{content:'';position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);animation:fl 18s ease-in-out infinite;pointer-events:none}
+.hero::before{width:260px;height:260px;left:-90px;top:-110px}
+.hero::after{width:200px;height:200px;right:-70px;bottom:-90px;animation-delay:-9s}
+@keyframes fl{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,25px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.hero,.hero::before,.hero::after{animation:none}}
+.hero>*{position:relative;z-index:1}
+.hb{display:flex;align-items:center;gap:10px}
+.hb .lg{width:46px;height:46px;border-radius:14px;background-color:#fff;background-repeat:no-repeat;flex:none}
+.hb .ht{flex:1;line-height:1.3}
+.hb .ht b{display:block;font-size:20px}
+.hb .ht span{font-size:12px;color:#D8F5F4}
+.hbtn{border:0;background:#fff;color:#016E71;font:inherit;font-weight:700;font-size:13px;border-radius:14px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hbadge{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500}
+.hero h1{margin:8px 0 4px;font-size:26px;line-height:1.35}
+.hero h1 em{font-style:normal;color:#9DF2E6}
+.hero p{margin:0 0 12px;font-size:13px;color:#DDF6F4;line-height:1.7}
+.hsr{display:flex;align-items:center;background:#fff;border-radius:18px;padding:4px 14px 4px 4px;height:52px}
+.hsr input{flex:1;border:0;background:none;height:100%;padding:0 6px;color:#17323A;font:inherit;font-size:14px}
+.hsr button{border:0;background:linear-gradient(120deg,#016E71,#01A6AA);color:#fff;font:inherit;font-weight:700;border-radius:14px;height:42px;padding:0 20px;cursor:pointer}
+.hst{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#CFF3F0}
+.hero+.hdr{margin:14px 18px 0;border-radius:26px}
+.dc{position:relative;background:var(--card);border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 2px 14px rgba(1,110,113,.1);border:1px solid var(--line);cursor:pointer}
+.dc1{display:flex;gap:12px;align-items:flex-start}
+.dci{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.dci b{font-size:17px;line-height:1.4;margin-left:62px}
+.dsp{color:var(--teal);font-weight:700;font-size:14px}
+.drk{color:var(--mute);font-size:13px}
+.dcl{color:var(--mute);font-size:12px}
+.drt{position:absolute;left:14px;top:14px;background:#FFF4D6;border:1px solid #F4E2A6;color:#8A5A00;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700}
+.dch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dch span{border-radius:12px;padding:5px 12px;font-size:12px;font-weight:700}
+.c1{background:var(--tint);color:var(--teal)}.c2{background:var(--dis);color:var(--mute)}.c3{background:#E3F6EA;color:#1E7A46}
+.dcb{display:block;margin-top:12px;text-align:center;padding:13px;border-radius:14px;font-weight:700;color:#fff;background:linear-gradient(120deg,#016E71,#01A6AA);box-shadow:0 6px 14px rgba(1,110,113,.25)}
+.avs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 6px;scrollbar-width:none}
+.avs::-webkit-scrollbar{display:none}
+.avc{flex:0 0 88%;scroll-snap-align:center}
+.avc .dc{margin:0}
+.sec{background:var(--card);border-radius:20px;padding:16px;margin:14px 18px 0;box-shadow:0 2px 12px rgba(1,110,113,.08);border:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:17px}
+.si{width:34px;height:34px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:18px}
+.ql{display:flex;gap:10px;padding:7px 0;color:var(--mute)}
+.ql span{color:var(--teal);font-weight:700}
+.mapb{position:relative;height:150px;border-radius:16px;overflow:hidden;background-color:var(--tint);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:30px 30px;display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+.mapb .pin{width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 16px rgba(1,110,113,.4);margin-bottom:26px}
+.mapb .lab{position:absolute;bottom:22px;background:var(--card);border-radius:10px;padding:3px 14px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.rw{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.rw a{flex:1;min-width:120px;text-align:center;padding:12px;border-radius:12px;background:var(--tint);color:var(--teal);font-weight:700;text-decoration:none;font-size:14px;border:1px solid var(--line)}
+.ht2{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hh,.hrw{display:flex;justify-content:space-between;padding:11px 14px}
+.hh{background:var(--dis);font-size:12px;color:var(--mute)}
+.hrw{border-top:1px solid var(--line);font-size:14px}
+.hrw.tdy{background:var(--tint);font-weight:700}
+.hrw .cl{color:var(--mute)}
+.how{padding:6px 18px 0}
+.how h2{margin:22px 0 2px;text-align:center;font-size:22px}
+.how>p{text-align:center;color:var(--mute);margin:0 0 14px;font-size:14px}
+.hw{position:relative;background:linear-gradient(180deg,var(--card),var(--tint));border:1px solid var(--line);border-radius:24px;padding:18px 18px 20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(1,110,113,.08)}
+.hw .nm{position:absolute;left:18px;top:8px;font-size:44px;font-weight:700;color:var(--teal);opacity:.18;line-height:1.2}
+.hw .ic2{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#016E71,#01A6AA);display:grid;place-items:center;box-shadow:0 8px 16px rgba(1,110,113,.25)}
+.hw h3{margin:14px 0 4px;font-size:18px}
+.hw p{margin:0;color:var(--mute);font-size:14px;line-height:1.8}
+.ft{margin-top:26px;background:#052E30;color:#CFE9E6;padding:28px 20px 96px;border-radius:30px 30px 0 0}
+.ft .fb{display:flex;align-items:center;gap:12px}
+.ft .fb .lg{width:52px;height:52px;border-radius:16px;background-color:#fff;background-repeat:no-repeat;flex:none}
+.ft .fb b{display:block;font-size:22px;color:#fff;line-height:1.3}
+.ft .fb span{font-size:13px;color:#8FC9C4}
+.ft p{line-height:1.9;margin:14px 0 0;font-size:14px}
+.ft h5{margin:22px 0 8px;font-size:16px;color:#fff}
+.ft .fl{display:flex;align-items:center;gap:10px;color:#9FD6D0;font-size:14px}
+.chb{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:#0C4B4D;color:#fff;font:inherit;font-size:15px;font-weight:700;padding:14px 16px;border-radius:16px;cursor:pointer;margin-top:4px}
+.chb .ci{width:44px;height:44px;border-radius:14px;background:#116B6D;display:grid;place-items:center;font-size:20px}
+.chb small{display:block;font-weight:400;color:#8FC9C4;font-size:12px}
+.chb i{position:absolute;top:10px;left:12px;width:12px;height:12px;border-radius:50%;background:#FF4D6D;display:none}
+.fpl{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.fpl button{border:0;background:#0C4B4D;color:#CFF3F0;font:inherit;font-size:13px;font-weight:500;padding:9px 18px;border-radius:20px;cursor:pointer}
+.ft .cp{margin-top:22px;padding-top:14px;border-top:1px solid #0F4A4C;font-size:12px;color:#6FA9A4;text-align:center}
 </style>
 </head>
 <body>
@@ -150,6 +224,7 @@ const PK2={w:1200,h:266},RC2={hs:[600,0,200,200],ch:[800,0,200,200]};
 const PK3={w:1600,h:1200},RC3={b1:[0,0,800,300],b2:[800,0,800,300],b3:[0,300,800,300],b4:[800,300,800,300],cp:[0,600,1600,600]};
 const OB=[{c:'#DAEEF9',t:'مرحباً بك في روشيتا',d:'رفيقك الصحي. ابحث عن الأطباء، احجز مواعيدك، وأدر رعايتك الصحية بسهولة.'},{c:'#D8F2F1',t:'ابحث عن الطبيب المناسب',d:'تصفح التخصصات، اقرأ تقييمات المرضى، واختر أفضل طبيب لاحتياجاتك.'},{c:'#E3E6F9',t:'احجز في خطوات بسيطة',d:'اختر الوقت المناسب لك واحجز زيارتك، بدون انتظار وبدون متاعب.'},{c:'#DAEEF9',t:'كل رعايتك في تطبيق واحد',d:'حجز الدكاترة، طلبات الصيدلية، التحاليل والأشعة، كلها في مكان واحد.'}];
 const PC={ph:'#1E8E4E',lb:'#2B93D1',xr:'#4B5FC9',hs:'#D6455D'},PI={ph:'💊',lb:'🔬',xr:'🦴',hs:'🏥'},PT={ph:'الصيدليات',lb:'معامل التحاليل',xr:'مراكز الأشعة',hs:'المستشفيات والوحدات الصحية'};
+const DN=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],DGN=[6,0,1,2,3,4,5];
 const S={view:localStorage.getItem('rsh_ob')?'home':'onb',ob:0,vil:'',cat:'',q:'',d:null,day:0,slot:null,pay:'cash',user:null,pt:'ph',rx:0};
 let DOCS=[],PL=[],TK=new Set(),loadErr='',SP=null,CI=0,AC=null,unS=null;
 const $=id=>document.getElementById(id);
@@ -167,22 +242,22 @@ const LS=()=>{try{return JSON.parse(localStorage.getItem('rsh_m')||'[]')}catch(e
 const wa=p=>{p=String(p).replace(/\D/g,'');return p[0]=='0'?'2'+p:p};
 const mk=(P,R,v)=>k=>{const[x,y,w,h]=R[k];return `aspect-ratio:${w}/${h};background-image:var(${v});background-size:${P.w/w*100}% ${P.h/h*100}%;background-position:${x/(P.w-w)*100}% ${y/(P.h-h)*100}%`};
 const fl=mk(PK,RC,'--pk'),fl2=mk(PK2,RC2,'--pk2'),fl3=mk(PK3,RC3,'--pk3');
-function pho(d,z){const i=d.ph;if(SP&&i!=null){const c=SP.cols,r=SP.rows;return `<div class="ph" style="width:${z}px;height:${z}px;background-image:var(--sp);background-size:${c*z}px ${r*z*4/3}px;background-position:${-(i%c)*z}px ${-Math.floor(i/c)*z*4/3}px"></div>`}
- return `<div class="ph" style="width:${z}px;height:${z}px;display:grid;place-items:center;font-size:${Math.round(z*.45)}px">${icon(d.spec)}</div>`}
+function pho(d,z,sq){const rd=sq?`border-radius:${Math.round(z*.2)}px;`:'';const i=d.ph;if(SP&&i!=null){const c=SP.cols,r=SP.rows;return `<div class="ph" style="${rd}width:${z}px;height:${z}px;flex:none;background-image:var(--sp);background-size:${c*z}px ${r*z*4/3}px;background-position:${-(i%c)*z}px ${-Math.floor(i/c)*z*4/3}px"></div>`}
+ return `<div class="ph" style="${rd}width:${z}px;height:${z}px;flex:none;display:grid;place-items:center;font-size:${Math.round(z*.45)}px">${icon(d.spec)}</div>`}
 function bigBg(d){const i=d.ph;if(SP&&i!=null){const c=SP.cols,r=SP.rows;return `background-image:var(--sp);background-size:${c*100}% ${r*100}%;background-position:${c>1?(i%c)/(c-1)*100:0}% ${r>1?Math.floor(i/c)/(r-1)*100:0}%`}return 'background:linear-gradient(160deg,#016E71,#34C7C4)'}
 
 function tick(f,d,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;d=d||.06;o.type='sine';o.frequency.value=f||540;g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
-document.addEventListener('click',e=>{if(e.target.closest('button,a,.pay'))tick()},true);
+document.addEventListener('click',e=>{if(e.target.closest('button,a,.pay,.dc'))tick()},true);
 function chime(){tick(660,.12,.1);setTimeout(()=>tick(880,.18,.1),120)}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',6000)}
-function rr(){if(['home','clinics','doc','onb','top'].includes(S.view)&&!document.activeElement.matches('input'))render()}
+function rr(){if(['home','clinics','doc','onb','top','avail'].includes(S.view)&&!document.activeElement.matches('input'))render()}
 const setCss=(v,u)=>document.documentElement.style.setProperty(v,'url("'+u+'")');
 getDoc(fd(db,'assets','sprite')).then(s=>{if(s.exists()){SP=s.data();window.SPm=SP;setCss('--sp',SP.data);rr()}}).catch(()=>{});
 getDoc(fd(db,'assets','ui')).then(s=>{if(s.exists()){setCss('--pk',s.data().data);rr()}}).catch(()=>{});
 getDoc(fd(db,'assets','ui2')).then(s=>{if(s.exists()){setCss('--pk2',s.data().data);rr()}}).catch(()=>{});
 getDoc(fd(db,'assets','ui3')).then(s=>{if(s.exists()){setCss('--pk3',s.data().data);rr()}}).catch(()=>{});
 onSnapshot(collection(db,'places'),s=>{PL=s.docs.map(x=>({id:x.id,...x.data()}));if(S.view=='places')plst()},()=>{});
-onSnapshot(query(collection(db,'doctors'),where('active','==',true)),s=>{DOCS=s.docs.map(x=>({id:x.id,...x.data()}));loadErr='';if(S.view=='clinics')lst();else if(S.view=='home'||S.view=='top')render()},e=>{loadErr='مش قادر أحمّل الدكاترة. اتأكد من النت.';if(S.view=='clinics')lst()});
+onSnapshot(query(collection(db,'doctors'),where('active','==',true)),s=>{DOCS=s.docs.map(x=>({id:x.id,...x.data()}));loadErr='';if(S.view=='clinics')lst();else if(['home','top','avail'].includes(S.view))render()},e=>{loadErr='مش قادر أحمّل الدكاترة. اتأكد من النت.';if(S.view=='clinics')lst()});
 function subSlots(){unS&&unS();TK=new Set();const D=dt(S.day);unS=onSnapshot(query(collection(db,'slots'),where('doctorId','==',S.d.id),where('date','==',key(D))),s=>{TK=new Set(s.docs.map(x=>x.data().min));if(S.view=='doc')grid()},()=>{if(S.view=='doc')grid()})}
 onAuthStateChanged(auth,u=>{S.user=u;render()});
 
@@ -207,12 +282,15 @@ function dots(){document.querySelectorAll('#dts .dt').forEach((d,i)=>d.classList
 function cn(d){const e=$('cr');if(e)e.scrollBy({left:-d*e.clientWidth*.92,behavior:'smooth'})}
 function cc(i){S.q='';S.vil='';if(i==0){S.cat='باطنة';go('clinics')}else if(i==1){S.cat='نساء';go('clinics')}else goP('ph')}
 function hq(e){e.preventDefault();S.q=$('hq').value.trim();S.cat='';go('clinics');return false}
+function hq2(e){e.preventDefault();S.q=$('hq2').value.trim();S.cat='';S.vil='';go('clinics');return false}
 setInterval(()=>{const c=$('car');if(!c||S.view!='home')return;CI=(CI+1)%5;c.children[CI].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});dots()},4500);
 function grid(){const e=$('sg');if(!e||!S.d)return;const now=new Date(),nm=now.getHours()*60+now.getMinutes();let h='';
  for(let m=S.d.from*60;m<S.d.to*60;m+=15){const t=TK.has(m)||(S.day==0&&m<=nm);h+=`<button class="slot${S.slot===m?' on':''}"${t?' disabled':''} onclick="pick(${m})">${tm(m)}</button>`}
  e.innerHTML=h}
 function cbtn(){const e=$('cb');if(e)e.innerHTML=S.slot!==null?`<button class="btn" onclick="toForm()">كمّل الحجز – ${tm(S.slot)}</button>`:''}
-const card=d=>`<button class="doc" onclick="openDoc('${d.id}')">${pho(d,72)}<div class="inf"><b>${esc(d.name)}</b><span class="rk">${icon(d.spec)} ${esc(d.rank||'')} ${esc(d.spec)}</span><span class="loc">📍 ${esc(d.village||'')}${d.place?' · '+esc(d.place):''}</span><span class="mt">⭐ ${d.rating?n(d.rating):'—'} · كشف ${n(d.fee)} ج</span></div><span class="bk2">احجز</span></button>`;
+function availToday(d){const now=new Date(),nm=now.getHours()*60+now.getMinutes();return now.getDay()!=d.off&&!(d.vac||[]).includes(key(now))&&nm<d.to*60-15}
+function nextAv(d){const now=new Date(),nm=now.getHours()*60+now.getMinutes();for(let i=0;i<7;i++){const x=dt(i);if(x.getDay()==d.off||(d.vac||[]).includes(key(x)))continue;if(i==0){if(nm<d.to*60-15)return 'اليوم · '+tm(Math.max(d.from*60,Math.ceil((nm+1)/15)*15));continue}return (i==1?'بكره':dn(x))+' · '+tm(d.from*60)}return 'مفيش مواعيد قريبة'}
+const card=d=>`<div class="dc" onclick="openDoc('${d.id}')"><div class="dc1">${pho(d,96,1)}<div class="dci"><b>${esc(d.name)}</b><span class="dsp">${icon(d.spec)} ${esc(d.spec)}</span><span class="drk">${esc(d.rank||'')}</span>${d.place?`<span class="dcl">${esc(d.place)}</span>`:''}<span class="dcl">📍 ${esc(d.village||'')}</span></div>${d.rating?`<span class="drt">⭐ ${n(d.rating)}</span>`:''}</div><div class="dch"><span class="c1">الكشفية ${n(d.fee)} ج</span>${d.years?`<span class="c2">خبرة ${n(d.years)} سنة</span>`:''}<span class="c3">🕒 ${nextAv(d)}</span></div><span class="dcb">احجز الآن ←</span></div>`;
 function lst(){const e=$('lst');if(!e)return;const q=(S.q||'').trim();
  const L=DOCS.filter(d=>(!S.vil||d.village==S.vil)&&(!S.cat||d.spec.indexOf(S.cat)>-1)&&(!q||(d.name+d.spec+(d.village||'')).indexOf(q)>-1));
  $('cnt').textContent=loadErr?'':n(L.length)+' دكتور';
@@ -239,19 +317,34 @@ async function confirmB(){
  catch(e){er.textContent=/permission/.test(e.code||'')?'الميعاد ده اتحجز حالاً. اختار ميعاد تاني.':'حصلت مشكلة. جرّب تاني.';if(/permission/.test(e.code||'')){S.slot=null;S.view='doc';subSlots();render()}}}
 const PAYL={cash:'هيدفع في العيادة',vcash:'فودافون كاش',online:'دفع أونلاين'};
 const NV=[['home','الرئيسية','<path d="M3 11l9-8 9 8v10H3z"/>'],['mine','حجوزاتي','<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'],['dash','للدكتور','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>']];
-function nv(){const act=['home','clinics','places','doc','form','done','top'].includes(S.view)?'home':S.view=='mine'?'mine':'dash';$('nv').innerHTML=NV.map(x=>`<button class="${x[0]==act?'on':''}" onclick="go('${x[0]}')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${x[2]}</svg><br>${x[1]}</button>`).join('')}
+function nv(){const act=['home','clinics','places','doc','form','done','top','avail'].includes(S.view)?'home':S.view=='mine'?'mine':'dash';$('nv').innerHTML=NV.map(x=>`<button class="${x[0]==act?'on':''}" onclick="go('${x[0]}')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${x[2]}</svg><br>${x[1]}</button>`).join('')}
+
+function qualsH(d){const L=(d.quals&&d.quals.length)?d.quals:[(d.rank?d.rank+' ':'')+d.spec,...(d.years?[n(d.years)+' عاماً من الخبرة']:[]),'عيادة في '+(d.village||'المنيا')];
+ return `<div class="sec"><div class="sh"><span class="si">🎓</span><b>المؤهلات والخبرة</b></div>${L.map(x=>`<div class="ql"><span>✓</span>${esc(x)}</div>`).join('')}</div>`}
+function locH(d){const q=encodeURIComponent((d.village||'')+' '+(d.place||'')+' المنيا'),ph=d.phone;
+ return `<div class="sec"><div class="sh"><span class="si">📍</span><b>موقع العيادة</b></div><b>عيادة ${esc(d.name)}</b><div class="sub" style="margin:2px 0 10px">${esc(d.village||'')}${d.place?'، '+esc(d.place):''}</div><a class="mapb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}"><span class="pin">📍</span><span class="lab">${esc(d.village||'المنيا')}، المنيا</span></a><div class="rw">${ph?`<a href="tel:${esc(ph)}">📞 اتصال بالعيادة</a><a target="_blank" rel="noopener" href="https://wa.me/${wa(ph)}">💬 واتساب</a>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">🗺️ افتح الخريطة</a></div></div>`}
+function hrsH(d){const T=new Date().getDay();
+ return `<div class="sec"><div class="sh"><span class="si">🕒</span><b>ساعات الدوام الأسبوعية</b></div><div class="ht2"><div class="hh"><span>اليوم</span><span>الدوام</span></div>${DGN.map((g,i)=>`<div class="hrw${g==T?' tdy':''}"><span>${DN[i]}</span><span class="${g==d.off?'cl':''}">${g==d.off?'مغلق':tm(d.from*60)+' – '+tm(d.to*60)}</span></div>`).join('')}</div></div>`}
+const ICS=['<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>','<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"/>'];
+const HOWT=[['ابحث عن الطبيب','اختر التخصص والمنطقة، وقارن بين الأطباء حسب التقييم وسعر الكشف.'],['اختر الموعد','شاهد الأيام السبعة القادمة والمواعيد الشاغرة، واختر ما يناسبك.'],['أكّد حجزك','أدخل اسمك ورقم هاتفك، ويظهر لك موعدك على الفور.']];
+function howH(){return `<div class="how"><h2>كيف تحجز</h2><p>ثلاث خطوات بسيطة تفصلك عن موعدك</p>${HOWT.map((x,i)=>`<div class="hw"><span class="nm">${n(i+1)}</span><div class="ic2"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICS[i]}</svg></div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`}
+function ftH(){return `<div class="ft"><div class="fb"><span class="lg" style="${fl('lg')}"></span><div><b>روشتة</b><span>دليل الأطباء والحجز</span></div></div><p>روشتة منصة مصرية تربط المرضى بأطباء موثوقين في المنيا وبني مزار والقرى المحيطة، وتحجز لك موعدك في العيادة خلال دقائق دون مكالمات هاتفية.</p><h5>عن روشتة</h5><p style="margin-top:0">نعمل على تسهيل الوصول إلى الرعاية الصحية في المنيا. كل طبيب على المنصة يقدّم بيانات عيادته وساعات دوامه وسعر الكشف بشكل واضح.</p><div class="fl" style="margin-top:14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FD0C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>المنيا، مصر</div><h5>تواصل معنا</h5><button class="chb" onclick="window.openChat?openChat():toast('استنى ثانية وجرّب تاني')"><span class="ci">💬</span><span style="flex:1;text-align:right">دردش معنا<small>تواصل مع إدارة التطبيق مباشرة من هنا</small></span><i id="cdot"></i></button><div class="fpl"><button onclick="S.cat='';S.q='';go('clinics')">ابحث عن طبيب</button><button onclick="go('dash')">للدكتور</button></div><div class="cp">© ٢٠٢٦ روشتة. جميع الحقوق محفوظة.</div></div>`}
 
 function render(){const a=$('app'),v=S.view;let h='';
- $('nv').style.display=v=='onb'?'none':'flex';a.style.paddingBottom=v=='onb'?'0':'';nv();
+ $('nv').style.display=v=='onb'?'none':'flex';a.style.paddingBottom=(v=='onb'||v=='home')?'0':'';nv();
  if(v=='onb'){const o=OB[S.ob];h=`<div class="ob" style="background:${o.c}"><div class="obt"><span class="wm" style="${fl('wm')}"></span><button class="skip" onclick="obDone()">تخطي</button></div><div class="obi" style="${fl('o'+(S.ob+1))}"></div><div class="obc"><h2>${o.t}</h2><p>${o.d}</p><div class="obf"><div class="dots" style="margin:0">${OB.map((_,i)=>`<i class="dt${i==S.ob?' on':''}"></i>`).join('')}</div><button class="pill" onclick="obNext()">${S.ob==3?'ابدأ الآن':'التالي'} ‹</button></div></div></div>`}
- if(v=='home'){const top=DOCS.filter(d=>d.ph!=null).sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,4);
-  h=`<div class="hdr"><div class="hr"><span class="lg" style="${fl('lg')}"></span><div class="t"><b>أهلاً بك 👋</b><br><span>صحتك أولاً .. راحتك تهمنا</span></div><button class="bell" aria-label="الإشعارات" onclick="toast('مفيش إشعارات جديدة')">🔔</button></div><form class="hs" onsubmit="return hq(event)"><input id="hq" placeholder="ابحث عن دكتور أو دواء أو خدمة..." autocomplete="off"><button aria-label="بحث">🔍</button></form></div>
+ if(v=='home'){const top=DOCS.filter(d=>d.ph!=null).sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,4),av=DOCS.filter(availToday).sort((a,b)=>(b.rating||0)-(a.rating||0));
+  h=`<div class="hero"><div class="hb"><span class="lg" style="${fl('lg')}"></span><div class="ht"><b>روشتة</b><span>دليل الأطباء والحجز</span></div><button class="hbtn" onclick="S.cat='';S.q='';go('clinics')">احجز الآن</button></div><div class="hbadge">🛡️ أطباء موثوقون في المنيا وبني مزار</div><h1>ابحث عن طبيبك<br><em>واحجز موعدك في دقائق</em></h1><p>اختر التخصص والمنطقة، شاهد سعر الكشف والمواعيد المتاحة، واحجز دون أي مكالمة هاتفية.</p><form class="hsr" onsubmit="return hq2(event)"><input id="hq2" placeholder="ابحث عن طبيب أو تخصص أو منطقة" autocomplete="off"><button>ابحث</button></form><div class="hst"><span>🩺 ${n(DOCS.length)} طبيب مسجل</span><span>📍 ٥ مناطق</span><span>🕒 كل ميعاد ١٥ دقيقة</span></div></div>
+  <div class="hdr"><div class="hr"><span class="lg" style="${fl('lg')}"></span><div class="t"><b>أهلاً بك 👋</b><br><span>صحتك أولاً .. راحتك تهمنا</span></div><button class="bell" aria-label="الإشعارات" onclick="toast('مفيش إشعارات جديدة')">🔔</button></div><form class="hs" onsubmit="return hq(event)"><input id="hq" placeholder="ابحث عن دكتور أو دواء أو خدمة..." autocomplete="off"><button aria-label="بحث">🔍</button></form></div>
   <div class="car" id="car" onscroll="cs(this)">${['b1','b2','b3','b4','b5'].map(k=>`<div class="sl" style="${fl(k)}"></div>`).join('')}</div><div class="dots" id="dts">${[0,1,2,3,4].map(i=>`<i class="dt${i==CI?' on':''}"></i>`).join('')}</div>
-  <h4>بتدور على إيه النهارده؟</h4><div class="cw"><button class="ar" style="left:8px" onclick="cn(1)" aria-label="التالي">‹</button><div class="cr" id="cr">${['b1','b2','b3','b4'].map((k,i)=>`<button class="bn" style="${fl3(k)}" onclick="cc(${i})" aria-label="بانر"></button>`).join('')}</div><button class="ar" style="right:8px" onclick="cn(-1)" aria-label="السابق">›</button></div>
+  <h4>بتدور على إيه النهارده؟</h4><div class="cw"><button class="ar" onclick="cn(1)" aria-label="التالي">‹</button><div class="cr" id="cr">${['b1','b2','b3','b4'].map((k,i)=>`<button class="bn" style="${fl3(k)}" onclick="cc(${i})" aria-label="بانر"></button>`).join('')}</div><button class="ar" onclick="cn(-1)" aria-label="السابق">›</button></div>
   <h4>خدماتنا الطبية</h4>
   <div class="svc"><button class="sv" onclick="S.cat='';S.q='';go('clinics')"><i style="${fl('i1')}"></i>العيادات</button><button class="sv" onclick="goP('ph')"><i style="${fl('i2')}"></i>الصيدلية</button><button class="sv" onclick="goP('xr')"><i style="${fl('i3')}"></i>الأشعة</button><button class="sv" onclick="goP('lb')"><i>🔬</i>المعامل</button><button class="sv" onclick="goP('hs')"><i style="${fl2('hs')}"></i>المستشفيات</button><button class="sv" onclick="go('top')"><i style="${fl2('ch')}"></i>الأكثر طلباً</button></div>
   <div class="rxs"><div class="ic">🧾</div><div class="tx"><b>معاك روشتة؟</b><span class="sub">صوّرها والصيدلي يجهّز طلبك.</span></div><button class="pill" onclick="goP('ph',1)">📷 صوّر</button></div>
-  <h4 style="display:flex;justify-content:space-between">أطباء مميزون <span class="sub" style="font-size:13px;cursor:pointer" onclick="go('clinics')">عرض الكل ‹</span></h4><div class="pad">${top.map(card).join('')||'<div class="empty">بنحمّل الدكاترة...</div>'}</div>`}
+  <h4 style="display:flex;justify-content:space-between">أطباء مميزون <span class="sub" style="font-size:13px;cursor:pointer" onclick="go('clinics')">عرض الكل ‹</span></h4><div class="pad">${top.map(card).join('')||'<div class="empty">بنحمّل الدكاترة...</div>'}</div>
+  <h4 style="display:flex;justify-content:space-between;align-items:center">أطباء متاحون اليوم <span class="sub" style="font-size:13px;cursor:pointer" onclick="go('avail')">عرض الكل ‹</span></h4>${av.length?`<div class="avs">${av.slice(0,3).map(d=>`<div class="avc">${card(d)}</div>`).join('')}</div>`:'<div class="empty" style="padding:14px 18px">مفيش أطباء متاحين دلوقتي. شوف مواعيد بكره من العيادات.</div>'}
+  ${howH()}${ftH()}`}
+ if(v=='avail'){const L=DOCS.filter(availToday).sort((a,b)=>(b.rating||0)-(a.rating||0));h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">أطباء متاحون اليوم</div><p class="sub">${n(L.length)} دكتور عندهم مواعيد النهارده</p></header><div class="pad">${L.map(card).join('')||'<div class="empty">مفيش أطباء متاحين دلوقتي. جرّب العيادات لمواعيد بكره.</div>'}</div>`}
  if(v=='top'){const L=DOCS.slice().sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.years||0)-(a.years||0)).slice(0,10);h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">📈 الأكثر طلباً</div><p class="sub">الدكاترة الأكتر حجزاً الأسبوع ده</p></header><div class="pad">${L.map((d,i)=>`<div style="position:relative">${card(d)}<span class="rkb">#${n(i+1)}</span></div>`).join('')||'<div class="empty">بنحمّل...</div>'}</div>`}
  if(v=='clinics'){h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">العيادات</div><p class="sub">اختار منطقتك والتخصص</p></header><div class="sbox pad" style="margin-top:10px"><input type="text" placeholder="ابحث باسم الدكتور أو التخصص" value="${esc(S.q)}" oninput="S.q=this.value;lst()"></div>
  <h4>المنطقة</h4><div class="chips">${VIL.map(x=>`<button class="chip${(S.vil||'كل المناطق')==x?' on':''}" onclick="setVil('${x}')">${x}</button>`).join('')}</div>
@@ -259,11 +352,10 @@ function render(){const a=$('app'),v=S.view;let h='';
  <h4>بتشتكي من إيه؟</h4><div class="cmpw" style="${fl3('cp')}">${['باطنة','نساء','أطفال','قلب'].map((c,i)=>`<button style="left:${i*25}%" onclick="cp('${c}')" aria-label="${c}"></button>`).join('')}</div>
  <h4 id="cnt"></h4><div class="pad"><div id="lst"></div></div>`}
  if(v=='places'){h=`<button class="back" onclick="back()">› رجوع</button><header style="padding-top:0"><div class="logo">${PI[S.pt]} ${PT[S.pt]}</div><p class="sub">${S.rx?'اختار الصيدلية وابعتلها صورة الروشتة':'الأقرب لك في منطقتك'}</p></header><div class="chips" style="margin-top:10px">${VIL.map(x=>`<button class="chip${(S.vil||'كل المناطق')==x?' on':''}" onclick="setVil('${x}')">${x}</button>`).join('')}</div><div class="pad" id="pl"></div>`}
- if(v=='doc'){const d=S.d,off=[6,0,1,2,3,4,5],nm=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'];
+ if(v=='doc'){const d=S.d;
   h=`<div class="big" style="${bigBg(d)}">${(SP&&d.ph!=null)?'':`<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:120px">${icon(d.spec)}</div>`}<div class="top"><button class="rb" aria-label="رجوع" onclick="back()">›</button></div><div class="ov"><span class="rt">⭐ ${d.rating?n(d.rating):'—'}</span><h1>${esc(d.name)}</h1><div>${icon(d.spec)} ${esc(d.rank||'')} ${esc(d.spec)}</div><div>📍 ${esc(d.village||'')}</div></div></div>
   <div class="stats"><div class="stat"><b>${d.years?n(d.years)+' سنة':'—'}</b><span>الخبرة</span></div><div class="stat"><b>${d.rating?n(d.rating):'—'}</b><span>التقييم</span></div><div class="stat"><b>${n(d.fee)} ج</b><span>سعر الكشف</span></div></div>
-  <h4>المكان</h4><div class="box"><div style="line-height:1.8"><b>${esc(d.village||'')}</b>${d.place?' · '+esc(d.place):esc(d.addr||'')}</div><a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((d.village||'')+' '+(d.place||'')+' المنيا')}">🗺️ افتح الموقع على الخريطة</a></div>
-  <h4>أيام الشغل</h4><div class="dys">${off.map((g,i)=>`<div class="dy${g==d.off?' off':''}">${nm[i]}<br><small>${g==d.off?'أجازة':'مفتوح'}</small></div>`).join('')}</div><p class="note">من ${tm(d.from*60)} إلى ${tm(d.to*60)}</p>
+  ${qualsH(d)}${locH(d)}${hrsH(d)}
   <h4>اختار اليوم</h4><div class="days">`;
   for(let i=0;i<7;i++){const x=dt(i),o=x.getDay()==d.off;h+=`<button class="day${S.day==i?' on':''}"${o?' disabled':''} onclick="setDay(${i})"><small>${i==0?'النهارده':i==1?'بكره':dn(x)}</small>${n(x.getDate())}${o?'<small>أجازة</small>':''}</button>`}
   h+=`</div><h4>المواعيد الفاضية</h4><div class="grid" id="sg"></div><p class="note">كل ميعاد ١٥ دقيقة. المواعيد المشطوبة محجوزة.</p><div class="pad" id="cb"></div>`}
@@ -272,9 +364,10 @@ function render(){const a=$('app'),v=S.view;let h='';
  if(v=='mine'){const m=LS().slice().reverse();h=`<header><div class="logo">حجوزاتي</div><p class="sub">الحجوزات اللي عملتها من التليفون ده</p></header><div class="pad">${m.length?m.map(b=>`<div class="bk"><b>${esc(b.docName)}</b><br>${b.label} – ${tm(b.min)}<br><span class="sub">${esc(b.name)} · ${PAYL[b.pay]||b.pay}</span></div>`).join(''):'<div class="empty">مفيش حجوزات لسه.</div>'}</div>`}
  a.innerHTML=h;if(v=='clinics')lst();if(v=='places')plst();if(v=='doc'){grid();cbtn()}}
 
-Object.assign(window,{S,go,goP,back,openDoc,setDay,pick,setVil,setCat,cp,toForm,setPay,confirmB,render,lst,rx,cm,cs,cn,cc,hq,obNext,obDone,toast});
+Object.assign(window,{S,go,goP,back,openDoc,setDay,pick,setVil,setCat,cp,toForm,setPay,confirmB,render,lst,rx,cm,cs,cn,cc,hq,hq2,obNext,obDone,toast});
 render();
 </script>
 <script type="module" src="panel.js"></script>
+<script type="module" src="chat.js"></script>
 </body>
 </html>
