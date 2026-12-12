@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعبئة الصيدليات والمعامل</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<h2>تعبئة كل الصيدليات والمعامل</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none"><p>بتضيف أدوية لكل الصيدليات وتحاليل لكل المعامل، وبتحط مواعيد العمل. لو الصيدلية فيها أدوية قديمة بتتبدل.</p><button onclick="go()">ابدأ التعبئة</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,getDocs,doc,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i);let LG='';const log=t=>{LG+=t+'\n';$('log').textContent=LG};
+const rows=t=>t.trim().split('\n').map(l=>{const[c,n,p]=l.split('|');return{c,n,p:+p}});
+const MED=rows(`tab|بنادول إكسترا ٥٠٠ مجم|42
+tab|بنادول أدفانس|38
+tab|بنادول نايت|46
+tab|بنادول كولد وفلو|36
+tab|سيتامول ٥٠٠ مجم|22
+tab|نوفالجين|30
+tab|بروفين ٤٠٠ مجم|45
+tab|بروفين ٦٠٠ مجم|60
+tab|كتافلام ٥٠ مجم|62
+tab|كتافلام ١٠٠ مجم|85
+tab|فولتارين ٥٠ مجم|52
+tab|فولتارين ١٠٠ مجم|78
+tab|ديكلوفين ٥٠ مجم|28
+tab|ديكولجين ٥٠ مجم|36
+tab|أسبرين بروتكت ٧٥ مجم|34
+tab|أسبرين ١٠٠ مجم|25
+tab|أنتينال ٢٠٠ مجم|34
+tab|فلاجيل ٥٠٠ مجم|40
+tab|أوجمنتين ٦٢٥ مجم|98
+tab|أوجمنتين ١ جم|118
+tab|زيثروماكس ٥٠٠ مجم|95
+tab|سيبروفلوكساسين ٥٠٠ مجم|48
+tab|زينات ٥٠٠ مجم|110
+tab|ميجاموكس ١ جم|75
+tab|تاريفيد ٢٠٠ مجم|66
+tab|كلاريتين ١٠ مجم|44
+tab|زيرتك ١٠ مجم|58
+tab|تيلفاست ١٨٠ مجم|88
+tab|أكتيفيد أقراص|40
+tab|كونجستال|32
+tab|كومتركس|36
+tab|سودافيد|28
+tab|بيريتون ٤ مجم|26
+tab|موتيليوم ١٠ مجم|52
+tab|كولوفاك|58
+tab|بسكوبان ١٠ مجم|45
+tab|سباسمو ديجستين|55
+tab|إيموديوم ٢ مجم|38
+tab|ديجستين|30
+tab|جلوكوفاج ٥٠٠ مجم|42
+tab|جلوكوفاج ١٠٠٠ مجم|68
+tab|أماريل ٢ مجم|92
+tab|ديامكرون ٦٠ مجم|78
+tab|كونكور ٥ مجم|66
+tab|كونكور ٢٫٥ مجم|55
+tab|تينورمين ٥٠ مجم|40
+tab|نورفاسك ٥ مجم|72
+tab|كابوتين ٢٥ مجم|24
+tab|لازيكس ٤٠ مجم|36
+tab|ليبيتور ٢٠ مجم|120
+tab|كريستور ١٠ مجم|135
+tab|بلافيكس ٧٥ مجم|130
+tab|كوزار ٥٠ مجم|85
+tab|إلتروكسين ٥٠ مجم|48
+tab|ثايروكسين ١٠٠ مجم|44
+tab|كورتال|32
+tab|بريدنيزولون ٥ مجم|28
+tab|ألبوتيرول أقراص|26
+tab|ميتفورمين ٥٠٠ مجم|35
+tab|فيرمنت|28
+tab|بروبيوتيك أقراص|65
+tab|سيلكس|60
+tab|ديبروفين|42
+tab|سيتال أقراص|32
+tab|أمبروكسول أقراص|38
+tab|ريفو ١٠٠|35
+tab|ديناجل|50
+tab|هيستازين|27
+cap|أموكسيل ٥٠٠ مجم كبسولات|55
+cap|أوميز ٢٠ مجم|50
+cap|نيكسيوم ٤٠ مجم|145
+cap|كونترولوك ٤٠ مجم|125
+cap|فلوموكس ٥٠٠|60
+cap|أنزيم|45
+cap|سيبروفاج|48
+cap|أومبرازول ٢٠ مجم|40
+cap|أوميجا ٣ كبسولات|95
+cap|فيتامين هـ كبسولات|55
+cap|فيتامين د٣ ٥٠٠٠ وحدة|70
+cap|زيت كبد الحوت|60
+cap|ليبوكولين|45
+cap|دوكسي ١٠٠|40
+cap|بلاك سيد كبسولات|38
+cap|ريليف كبسولات|32
+cap|سيكوبين|75
+syr|بنادول شراب للأطفال|28
+syr|بروفين شراب ١٠٠ مجم|32
+syr|أوجمنتين شراب|70
+syr|أموكسيل شراب|42
+syr|سيتال شراب|29
+syr|ميكسيل شراب للكحة|35
+syr|ميوكوسولفان شراب|40
+syr|ديجستين شراب|27
+syr|جافيسكون شراب|75
+syr|دوفالاك شراب|85
+syr|فلاجيل شراب|30
+syr|زيرتك شراب|55
+syr|كلاريتين شراب|38
+syr|سبازموفيف شراب|34
+syr|بروفاين للكحة|31
+syr|أنتينال شراب|28
+syr|بيريتون شراب|24
+syr|فيتامين سي شراب أطفال|30
+syr|حديد شراب للأطفال|36
+syr|كالسيوم شراب|40
+syr|ليسفير|44
+syr|بيبي بلس مغص|38
+syr|أمبروكسول شراب|33
+syr|ساليتول|30
+syr|ألبانول|36
+syr|ريليف شراب|29
+syr|إيبيتوسين|45
+syr|هيدروكسيزين شراب|34
+syr|سالبيوتامول شراب|27
+crm|فيوسيدين كريم|48
+crm|ميبو مرهم|75
+crm|فولتارين جل|55
+crm|بيتادين مرهم|34
+crm|بيتادين محلول|38
+crm|كانستين كريم|52
+crm|ديرموفيت كريم|42
+crm|بانثينول كريم|58
+crm|هيرودويد جل|66
+crm|نيزورال كريم|60
+crm|سيكاتريزين|62
+crm|كلوتريمازول كريم|28
+crm|أكنيل جل|70
+crm|فازلين طبي|20
+crm|لاميزيل كريم|88
+crm|فلامكس جل|35
+crm|ريليف جل|44
+crm|برافا كريم|40
+crm|زنك أوكسيد كريم|22
+crm|أوليفيا كريم|36
+crm|ديكلوفين جل|30
+crm|فيوكورت كريم|46
+crm|كورتيزون كريم|26
+crm|نيوسبورين مرهم|45
+crm|مرهم حروق|32
+crm|لوشن مرطب|50
+drp|نقط أنف أوتريفين|35
+drp|نقط أنف أطفال|22
+drp|نقط عين كلورامفينيكول|25
+drp|نقط عين سيستين|60
+drp|نقط عين تيرس|40
+drp|نقط أذن|28
+drp|نقط فيتامين د للأطفال|45
+drp|نقط حديد للأطفال|38
+drp|نقط مغص للرضع|32
+drp|نقط فيزين|27
+drp|نقط عين دموع صناعية|55
+drp|نقط أنف مياه بحر|30
+drp|نقط عين مضاد حيوي|34
+drp|نقط سعال للأطفال|26
+inj|ديكلوفين حقن|20
+inj|سيفترياكسون ١ جم حقن|45
+inj|فيتامين ب١٢ حقن|30
+inj|كورتيزون حقن|28
+inj|أتروفنت حقن|33
+inj|محلول ملح ٥٠٠ مل|22
+inj|ماء مقطر للحقن|15
+inj|سرنجة ٥ مل|8
+inj|سرنجة ١٠ مل|10
+inj|كانيولا|12
+inh|فنتولين بخاخ|52
+inh|بخاخ أنف أوتريفين|42
+inh|بخاخ سالبيوتامول|45
+inh|بخاخ أنف مياه بحر|40
+inh|بخاخ حلق|38
+inh|بخاخ أنف نازونكس|120
+inh|بريكانيل بخاخ|66
+inh|بخاخ أنف للأطفال|35
+sup|بنادول أطفال لبوس ١٢٥ مجم|22
+sup|بنادول أطفال لبوس ٢٥٠ مجم|26
+sup|جليسرين أطفال لبوس|18
+sup|جليسرين كبار لبوس|20
+sup|ديكلوفين لبوس ١٠٠ مجم|34
+sup|ديبروفين لبوس|30
+sup|فولتارين لبوس ٥٠ مجم|38
+sup|هيموروبين لبوس|55
+vit|فيتامين سي فوار ١٠٠٠ مجم|55
+vit|فيتامين سي ٥٠٠ مجم|40
+vit|فيتامين د٣ ١٠٠٠ وحدة|65
+vit|سنتروم|110
+vit|فيتروم|70
+vit|كالسيوم د٣|60
+vit|زنك ٥٠ مجم|45
+vit|ماجنيسيوم|68
+vit|أوميجا ٣ ٥٠٠ مجم|95
+vit|حديد فيروجلوبين|85
+vit|فوليك أسيد ٥ مجم|18
+vit|بيوتين|75
+vit|فيتامين ب كومبلكس|35
+vit|أوستيوكير|90
+vit|بروبيوتيك ساشيه|55
+vit|مالتي فيتامين للأطفال|65
+vit|جنسنج|80
+vit|لوتين|90
+vit|كولاجين|120
+vit|مكمل حديد وفوليك|50
+vit|إلكتروليت أملاح معالجة جفاف|12
+vit|بدائل سكر دايت|40
+care|شامبو هيد آند شولدرز|85
+care|شامبو نيزورال|95
+care|شامبو بانتين|78
+care|شامبو كلير|88
+care|شامبو أطفال جونسون|70
+care|شامبو سيدرا للقشرة|60
+care|صابون ديتول|20
+care|صابون ليفبوي|12
+care|صابون بيور اند كلين|18
+care|معجون أسنان سيجنال|30
+care|معجون أسنان كولجيت|34
+care|معجون أسنان سنسوداين|65
+care|فرشاة أسنان|25
+care|غسول فم ليسترين|58
+care|مزيل عرق نيفيا|50
+care|مزيل عرق ريكسونا|55
+care|كريم ترطيب نيفيا|45
+care|كريم واقي شمس|90
+care|لوشن جسم فازلين|48
+care|غسول وجه سيتافيل|110
+care|معقم يدين|25
+care|كحول طبي ٧٠٪|18
+care|مناديل معطرة|15
+care|ماكينة حلاقة|20
+baby|حفاضات بامبرز مقاس ٣|95
+baby|حفاضات بامبرز مقاس ٤|105
+baby|حفاضات بامبرز مقاس ٥|115
+baby|حفاضات بامبرز مقاس ٦|125
+baby|حفاضات بيبي جوي مقاس ٣|75
+baby|حفاضات بيبي جوي مقاس ٤|82
+baby|حفاضات فاين بيبي مقاس ٤|70
+baby|حفاضات فاين بيبي مقاس ٥|78
+baby|مناديل مبللة للأطفال|22
+baby|لبن سيمالاك ١|120
+baby|لبن سيمالاك ٢|125
+baby|لبن سيمالاك ٣|130
+baby|لبن نان ١|140
+baby|لبن نان ٢|145
+baby|لبن ببتي جونيور|150
+baby|سيريلاك قمح وعسل|45
+baby|رضاعة فيليبس|85
+baby|مصاصة أطفال|18
+baby|بودرة أطفال جونسون|55
+baby|زيت أطفال جونسون|60
+baby|كريم حفاض|40
+baby|مقص أظافر أطفال|20
+baby|قطن أطفال|14
+dev|ترمومتر ديجيتال|55
+dev|ماسك طبي علبة ٥٠ قطعة|45
+dev|جوانتيات علبة ١٠٠ قطعة|110
+dev|شاش معقم|12
+dev|قطن طبي ١٠٠ جم|14
+dev|بلاستر ميديبلاست|15
+dev|لاصق طبي|18
+dev|رباط ضاغط|35
+dev|كمادات ساخنة|40
+dev|أنبوبة أكسجين صغيرة|85
+dev|جهاز بخار للأنف|90
+dev|قناع أطفال للبخاخ|45
+dev|شريط قياس سكر|140
+dev|إبر قلم أنسولين|60`);
+const LAB=rows(`blood|صورة دم كاملة CBC|120
+blood|نسبة الهيموجلوبين|35
+blood|سرعة الترسيب ESR|40
+blood|فصيلة الدم|40
+blood|مضاد للتجلط PT/INR|60
+blood|زمن النزف والتجلط|50
+blood|صورة دم مع الشرائح|85
+blood|تحليل أنيميا (حديد وفيريتين)|180
+blood|حديد في الدم Iron|70
+blood|فيريتين Ferritin|140
+blood|TIBC|75
+blood|D-Dimer|260
+blood|فيتامين B12|220
+blood|فوليك أسيد Folic Acid|160
+sugar|سكر صائم|40
+sugar|سكر فاطر|40
+sugar|سكر عشوائي|35
+sugar|سكر بعد الأكل بساعتين|40
+sugar|السكر التراكمي HbA1c|180
+sugar|منحنى السكر GTT|120
+sugar|أنسولين صائم|160
+sugar|C-Peptide|260
+liver|وظائف كبد ALT|45
+liver|وظائف كبد AST|45
+liver|وظائف كبد كاملة|150
+liver|بيليروبين كلي ومباشر|60
+liver|ألبومين|45
+liver|إنزيم GGT|70
+liver|ALP|50
+liver|فيروس سي HCV Ab|120
+liver|فيروس بي HBsAg|90
+liver|PCR فيروس سي|650
+liver|PCR فيروس بي|700
+kidney|كرياتينين|40
+kidney|يوريا|40
+kidney|وظائف كلى كاملة|140
+kidney|حمض البوليك|45
+kidney|أملاح الدم صوديوم وبوتاسيوم|90
+kidney|كالسيوم|45
+kidney|فوسفور|45
+kidney|ألبومين في البول|85
+fat|كوليسترول كلي|45
+fat|دهون ثلاثية|45
+fat|HDL|50
+fat|LDL|50
+fat|دهون كاملة|160
+heart|تروبونين Troponin|250
+heart|CK-MB|120
+heart|LDH|65
+heart|CRP|90
+heart|CRP كمي|130
+thyroid|هرمون الغدة الدرقية TSH|170
+thyroid|T3 حر|130
+thyroid|T4 حر|130
+thyroid|أجسام مضادة للغدة anti-TPO|230
+thyroid|هرمون الباراثورمون PTH|300
+hormone|هرمون الحمل Beta hCG|90
+hormone|هرمون الحليب Prolactin|140
+hormone|FSH|140
+hormone|LH|140
+hormone|استراديول E2|150
+hormone|بروجسترون|150
+hormone|تستوستيرون|170
+hormone|AMH|420
+hormone|كورتيزول|180
+hormone|فيتامين د 25-OH|350
+urine|تحليل بول كامل|50
+urine|مزرعة بول|150
+urine|تحليل بول 24 ساعة|100
+urine|اختبار حمل في البول|35
+stool|تحليل براز كامل|50
+stool|براز دم خفي|60
+stool|مزرعة براز|150
+stool|جيارديا وأميبا|70
+stool|هليكوباكتر بيلوري براز|220
+immun|حمل TORCH IgG|200
+immun|ASO تيتر|80
+immun|عامل روماتويدي RF|90
+immun|ANA|240
+immun|مناعة ذاتية anti-dsDNA|280
+immun|IgE كلي|180
+immun|فيدال Widal|85
+immun|بروسيلا|90
+micro|مزرعة حلق|120
+micro|مزرعة دم|260
+micro|مزرعة جرح|140
+micro|مسحة مهبلية|110
+micro|فطريات جلد|85
+micro|فيروس كورونا PCR|700
+tumor|PSA بروستات|190
+tumor|CEA|210
+tumor|AFP|190
+tumor|CA 125|260
+tumor|CA 19-9|270
+tumor|CA 15-3|270
+other|تحليل سائل منوي|120`);
+function dm(id){let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.go=async()=>{try{
+ const ps=(await getDocs(collection(db,'places'))).docs.map(d=>({id:d.id,...d.data()}));
+ const ph=ps.filter(p=>p.type=='ph'),lb=ps.filter(p=>p.type=='lb');log('صيدليات: '+ph.length+' · معامل: '+lb.length);
+ for(const p of ph){const r=dm('m'+p.id),m={};
+  MED.forEach((x,i)=>{if(r()>.9)return;const z=r(),q=z<.07?0:z<.17?1+Math.floor(r()*5):(x.c=='baby'||x.c=='dev'?4+Math.floor(r()*36):6+Math.floor(r()*75)),pr=Math.max(5,Math.round(x.p*(.95+r()*.15)));m['k'+i]={n:x.n,c:x.c,q,p:pr}});
+  await setDoc(doc(db,'places',p.id,'meds','main'),{m,at:Date.now(),demo:true});
+  if(!p.open24){const from=8+Math.floor(r()*3),to=22+Math.floor(r()*3);await updateDoc(doc(db,'places',p.id),{from,to})}
+  log('✓ '+p.name+' — '+Object.keys(m).length+' صنف')}
+ for(const p of lb){const r=dm('t'+p.id),m={};
+  LAB.forEach((x,i)=>{if(r()>.93)return;m['t'+i]={n:x.n,c:x.c,p:Math.max(20,Math.round(x.p*(.92+r()*.2)))}});
+  await setDoc(doc(db,'places',p.id,'tests','main'),{m,at:Date.now(),demo:true});
+  const from=7+Math.floor(r()*3),to=19+Math.floor(r()*3);await updateDoc(doc(db,'places',p.id),{from,to});
+  log('✓ '+p.name+' — '+Object.keys(m).length+' تحليل')}
+ log('خلصنا ✓')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+</script></body></html>
