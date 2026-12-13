@@ -119,4 +119,134 @@ function pF(){const el=$('bz_f');if(!el)return;const M=meds(),c={all:M.length,ok
 function pL(){const el=$('bz_l');if(!el)return;const q=norm(ST.q),f=ST.f;
  const L=meds().filter(m=>(!q||norm(m.n).includes(q))&&(f=='all'||(f=='ok'&&m.q>5)||(f=='low'&&m.q>0&&m.q<=5)||(f=='out'&&m.q<=0))).sort((a,b)=>a.n>b.n?1:-1);
  const c=$('bz_cnt');if(c)c.textContent=n(L.length)+' صنف';
- el.innerHTML=L.slice(0,ST.lim).map(m=>`<div class="li">${mth(m)}<div class="x"><b>${esc(m.n)}</b><br><small>${(CM[m.c]||[''])[0]} · <a href="#" st
+ el.innerHTML=L.slice(0,ST.lim).map(m=>`<div class="li">${mth(m)}<div class="x"><b>${esc(m.n)}</b><br><small>${(CM[m.c]||[''])[0]} · <a href="#" style="color:#5B3FD0;text-decoration:none" onclick="BZ.price('${m.id}');return false">${n(m.p||0)} ج ✏️</a></small> ${sbd(m)}</div><div class="bzr"><button class="bt no" onclick="BZ.q('${m.id}',-1)">−</button><b>${n(m.q||0)}</b><button class="bt ok" onclick="BZ.q('${m.id}',1)">+</button></div><button class="bt no" onclick="BZ.del('${m.id}')">🗑</button></div>`).join('')+(L.length>ST.lim?`<button class="pbtn" onclick="BZ.more()">عرض المزيد (${n(L.length-ST.lim)})</button>`:'')||'<p style="color:#6E67A0">مفيش أصناف.</p>'}
+function tL(){const el=$('bz_t2');if(!el)return;const q=norm(ST.q),L=tests().filter(t=>!q||norm(t.n).includes(q)).sort((a,b)=>a.n>b.n?1:-1);
+ el.innerHTML=L.slice(0,ST.lim).map(t=>`<div class="li">${mth(t)}<div class="x"><b>${esc(t.n)}</b><br><small>${(CM[t.c]||[''])[0]} · <a href="#" style="color:#5B3FD0;text-decoration:none" onclick="BZ.price('${t.id}');return false">${n(t.p||0)} ج ✏️</a></small></div><button class="bt no" onclick="BZ.del('${t.id}')">🗑</button></div>`).join('')+(L.length>ST.lim?`<button class="pbtn" onclick="BZ.more()">عرض المزيد (${n(L.length-ST.lim)})</button>`:'')||'<p style="color:#6E67A0">القايمة فاضية.</p>'}
+async function addItem(){const nm=$('bz_n').value.trim(),ps=$('bz_p').value,pr=+ps,ct=$('bz_t').value,ph=cur.k=='ph',cs=ph?$('bz_c').value:'0',q=Math.floor(+cs);
+ if(nm.length<2){T('اكتب الاسم');return}if(ps===''||!(pr>=0)){T('اكتب السعر');return}if(ph&&(cs===''||!(q>=0))){T('اكتب الكمية');return}
+ try{if(ph){const ex=meds().find(m=>norm(m.n)==norm(nm));if(ex){await setDoc(mref(),{m:{[ex.id]:{q:(+ex.q||0)+q,p:pr}}},{merge:true});$('bz_n').value=$('bz_p').value=$('bz_c').value='';T('تمت الإضافة ✓');return}}
+  await setDoc(iref(),{m:{['u'+Date.now().toString(36)]:ph?{n:nm.slice(0,80),c:ct,q,p:pr}:{n:nm.slice(0,80),c:ct,p:pr}}},{merge:true});$('bz_n').value='';$('bz_p').value='';if(ph)$('bz_c').value='';T('تمت الإضافة ✓')}catch(e){T('حصلت مشكلة ('+(e.code||'')+')')}}
+async function qty(id,d){const m=INV[id];if(!m)return;try{await setDoc(mref(),{m:{[id]:{q:Math.max(0,(+m.q||0)+d)}}},{merge:true})}catch(e){T('حصلت مشكلة')}}
+async function price(id){const m=(cur.k=='ph'?INV:TST)[id];if(!m)return;const v=prompt('السعر الجديد (جنيه)',m.p);if(v===null)return;const p=+v;if(!(p>=0)||v.trim()===''){T('اكتب رقم صحيح');return}
+ try{await setDoc(iref(),{m:{[id]:{p}}},{merge:true});T('اتغير السعر ✓')}catch(e){T('حصلت مشكلة')}}
+async function delItem(id){if(!confirm('تحذف الصنف ده؟'))return;try{await setDoc(iref(),{m:{[id]:deleteField()}},{merge:true})}catch(e){T('حصلت مشكلة')}}
+
+/* ===== إحصائيات الإدارة الشاملة ===== */
+const A={p:'d',d:key(new Date()),O:[],B:[],ck:'',ct:0};
+function scanA(){const px=$('px');if(!px||!isA)return;const root=px.querySelector('.pn');if(!root||!root.querySelector('.t4')||root.querySelector('#bza'))return;
+ const hs=[...root.querySelectorAll('.cdp')].filter(c=>{const h=c.querySelector('h5');return h&&/حجوزات المنصة|حجوزات يوم معيّن/.test(h.textContent)});
+ const box=document.createElement('div');box.id='bza';
+ if(hs.length){hs[0].parentNode.insertBefore(box,hs[0]);hs.forEach(h=>h.style.display='none')}else{const t=root.querySelector('.t4');t.parentNode.insertBefore(box,t.nextSibling)}
+ aLoad()}
+async function aLoad(force){const box=$('bza');if(!box)return;const kk=A.p+A.d;if(!force&&A.ck==kk&&A.O.length+A.B.length>0&&Date.now()-A.ct<60000){aDraw();return}box.innerHTML=aHead()+'<div class="cdp"><p style="margin:0;color:#6E67A0">بنحمّل...</p></div>';
+ const[s,e]=rng(A.p,A.d);
+ try{if(!DCS)DCS=(await getDocs(collection(db,'doctors'))).docs.map(d=>({id:d.id,...d.data()}));
+  A.O=(await getDocs(query(collection(db,'orders'),where('at','>=',s),where('at','<',e)))).docs.map(d=>({id:d.id,...d.data()}));
+  A.B=(await getDocs(query(collection(db,'bookings'),where('date','>=',key(new Date(s))),where('date','<=',key(new Date(e-1)))))).docs.map(d=>d.data());
+  A.ck=kk;A.ct=Date.now();aDraw()}catch(er){const b=$('bza');if(b)b.innerHTML=aHead()+'<div class="cdp"><p style="margin:0;color:#C2335A">مش قادر أحمّل الإحصائيات. اتأكد من القواعد (الخطوة ١).</p></div>'}}
+const aHead=()=>`<div class="cdp"><h5>إحصائيات المنصة الشاملة</h5>${tabs3(A.p,'BZ.aper')}<label>اختار أي يوم</label><input type="date" value="${A.d}" onchange="BZ.adt(this.value)"></div>`;
+function aDraw(){const box=$('bza');if(!box)return;const[s,e]=rng(A.p,A.d);let h=aHead();
+ const dc=DCS.filter(d=>d.active!==false),D={},days=[];for(let t=s;t<e;t=addD(t,1))days.push(t);
+ dc.forEach(d=>{let c=0;days.forEach(t=>{if(new Date(t).getDay()==d.off)return;c+=Math.round(2+hv(d.id+key(new Date(t)))*Math.max(2,(d.to||21)-(d.from||17))*2.2)});D[d.id]={d,demo:c,real:0}});
+ A.B.forEach(b=>{if(D[b.doctorId])D[b.doctorId].real++});
+ const DL=Object.values(D).map(x=>({d:x.d,c:x.demo+x.real,r:x.real})).sort((a,b)=>b.c-a.c),DT=DL.reduce((a,x)=>a+x.c,0);
+ h+=`<div class="cdp"><h5>🩺 حجوزات الدكاترة <span style="font-size:13px;color:#6E67A0">${n(DT)} حجز</span></h5><p style="font-size:12px;color:#6E67A0;margin:0 0 8px">فيها أرقام تجريبية مع الحجوزات الحقيقية (${n(DL.reduce((a,x)=>a+x.r,0))} حقيقي)</p>${DL.slice(0,12).map((x,i)=>`<div class="li"><div class="a">${n(i+1)}</div><div class="x"><b>${esc(x.d.name)}</b><br><small>${esc(x.d.spec||'')} · ${esc(x.d.village||'')}</small></div><b>${n(x.c)} حجز</b><button class="bt pp" onclick="X_mon('doctor','${x.d.id}')">عرض</button></div>`).join('')}${DL.length>12?`<p style="font-size:12px;color:#6E67A0;margin:8px 0 0">وباقي الدكاترة (${n(DL.length-12)}) من صفحة الأطباء.</p>`:''}</div>`;
+ ['ph','xr','lb'].forEach(k=>{const O=A.O.filter(o=>o.kind==k&&o.status!='cancelled'),tot=O.reduce((a,o)=>a+(+o.total||0),0),G={};
+  PLC.filter(p=>p.type==k).forEach(p=>G[p.id]={p,c:0,t:0});O.forEach(o=>{const g=G[o.placeId];if(g){g.c++;g.t+=(+o.total||0)}});
+  const L=Object.values(G).sort((a,b)=>b.t-a.t);
+  h+=`<div class="cdp"><h5>${KN[k].ic} ${k=='ph'?'الصيدليات':k=='lb'?'معامل التحاليل':'مراكز الأشعة'}</h5><div class="kpi3">${k3(n(O.length),k=='ph'?'عدد المبيعات':'عدد الزيارات')}${k3(n(tot)+' ج','إجمالي المبالغ')}${k3(n(O.length?Math.round(tot/O.length):0)+' ج','المتوسط')}</div><p style="font-size:12px;color:#6E67A0;margin:10px 0 4px">${A.O.some(o=>o.demo&&o.kind==k)?'فيها بيانات تجريبية · ':''}دوس "تفاصيل" لأسماء الزبائن والأصناف والمبالغ</p>${L.map(g=>`<div class="li"><div class="a">${KN[k].ic}</div><div class="x"><b>${esc(g.p.name)}</b><br><small>${n(g.c)} ${k=='ph'?'عملية':'زيارة'} · ${n(g.t)} ج</small></div><button class="bt pp" onclick="BZ.openP('${g.p.id}')">تفاصيل</button></div>`).join('')||'<p style="color:#6E67A0;margin:0">مفيش أماكن.</p>'}</div>`});
+ box.innerHTML=h}
+
+/* ===== جهة المريض ===== */
+function modal(h){let m=$('bzm');if(!m){m=document.createElement('div');m.id='bzm';m.className='mdb';m.style.zIndex='50';m.onclick=closeM;document.body.appendChild(m)}m.innerHTML=`<div class="mds" style="max-height:90vh;overflow:auto" onclick="event.stopPropagation()">${h}</div>`}
+function closeM(){const m=$('bzm');if(m)m.remove();if(PR)PR.coOpen=0;unMine&&unMine();unMine=null}
+async function invOf(pid){const c=MC[pid];if(c&&Date.now()-c.t<60000)return c.l;const s=await getDoc(doc(db,'places',pid,'meds','main'));const l=s.exists()?arr(s.data().m):[];MC[pid]={t:Date.now(),l};return l}
+function med(){modal(`<h3>🔎 دوّر على دوائك في كل الصيدليات</h3><input id="bzs" placeholder="اكتب اسم الدواء" oninput="BZ.s()" autocomplete="off"><div id="bzs_r" class="sub" style="margin-top:10px">اكتب اسم الدواء وهتشوف مين عنده وبكام.</div><button class="btn ghost" onclick="BZ.close()">إغلاق</button>`);setTimeout(()=>{const i=$('bzs');i&&i.focus()},60)}
+let sT=null;function s(){clearTimeout(sT);sT=setTimeout(doSearch,300)}
+async function doSearch(){const i=$('bzs'),box=$('bzs_r');if(!i||!box)return;const q=norm(i.value);if(q.length<2){box.textContent='اكتب اسم الدواء وهتشوف مين عنده وبكام.';return}
+ box.textContent='بندوّر...';const W=window.S||{};
+ const phs=PLC.filter(x=>x.type=='ph'&&x.active!==false&&(!W.vil||x.village==W.vil)),R=[];
+ await Promise.all(phs.map(async p=>{try{(await invOf(p.id)).forEach(m=>{if(norm(m.n).includes(q))R.push({m,p})})}catch(e){}}));
+ R.sort((a,b)=>((b.m.q>0)-(a.m.q>0))||((a.m.p||0)-(b.m.p||0)));
+ const el=$('bzs_r');if(!el)return;
+ el.innerHTML=R.length?R.slice(0,30).map(({m,p})=>`<div class="bk"><div class="r"><b>${esc(m.n)}</b>${sbd(m)}</div><div class="sub">${n(m.p||0)} ج</div><div class="sub">💊 ${esc(p.name)} · ${esc(p.village||'')}</div><div class="acts"><button class="sm" onclick="BZ.close();BZ.prof('${p.id}')">شوف الصيدلية واحجز</button><a class="sm" href="tel:${esc(p.phone||'')}">📞 اتصال</a></div></div>`).join(''):'مفيش صيدلية عندها الدواء ده دلوقتي. جرّب اسم تاني.'}
+
+/* بروفايل الصيدلية / المعمل / المركز */
+async function prof(pid){const p=PLC.find(x=>x.id==pid);if(!p||!KN[p.type])return;
+ PR={p,k:p.type,items:null,f:'all',c:'all',q:'',lim:40,cart:new Map(),fv:{}};
+ let ov=$('bzp');if(!ov){ov=document.createElement('div');ov.id='bzp';document.body.appendChild(ov)}
+ ov.style.display='block';ov.scrollTop=0;history.pushState({v:'bzp'},'');drawProf();
+ try{const s=await getDoc(doc(db,'places',pid,p.type=='ph'?'meds':'tests','main'));if(PR&&PR.p.id==pid)PR.items=s.exists()?arr(s.data().m):[]}catch(e){if(PR)PR.items=[]}
+ drawList()}
+function hrsT(p){const T0=new Date().getDay();return `<div class="ht2"><div class="hh"><span>اليوم</span><span>الدوام</span></div>${DGN.map((g,i)=>`<div class="hrw${g==T0?' tdy':''}"><span>${DN[i]}</span><span class="${p.off==g?'cl':''}">${p.off==g?'مغلق':p.open24?'٢٤ ساعة':p.from!=null?hh(p.from)+' – '+hh(p.to):'اتصل للتأكد'}</span></div>`).join('')}</div>`}
+function drawProf(){const ov=$('bzp');if(!ov||!PR)return;const p=PR.p,k=PR.k,q=encodeURIComponent((p.village||'')+' '+(p.place||'')+' المنيا'),ph=p.phone;
+ ov.innerHTML=`<div class="bzh">${art(p)}<div class="ov"><h1>${esc(p.name)}</h1><div>${KN[k].ic} ${KN[k].nm} · 📍 ${esc(p.village||'')}</div></div><div style="position:absolute;top:14px;left:14px"><button class="rb" style="background:rgba(0,0,0,.38)" aria-label="رجوع" onclick="BZ.pback()">›</button></div></div>
+ <div class="stats"><div class="stat"><b id="bzs1">—</b><span>${k=='ph'?'صنف متاح':'عدد الخدمات'}</span></div><div class="stat"><b>${p.open24?'٢٤ ساعة':p.from!=null?hh(p.from):'—'}</b><span>${p.open24?'مفتوحة طول اليوم':'بيفتح'}</span></div><div class="stat"><b>${p.open24?'—':p.to!=null?hh(p.to):'—'}</b><span>بيقفل</span></div></div>
+ <div class="sec"><div class="sh"><span class="si">📍</span><b>موقع ${KN[k].nm}</b></div><b>${esc(p.name)}</b><div class="sub" style="margin:2px 0 10px">${esc(p.village||'')}${p.place?'، '+esc(p.place):''}</div><a class="mapb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}"><span class="pin">📍</span><span class="lab">${esc(p.village||'المنيا')}، المنيا</span></a><div class="rw">${ph?`<a href="tel:${esc(ph)}">📞 اتصال</a><a target="_blank" rel="noopener" href="https://wa.me/${wa(ph)}">💬 واتساب</a>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">🗺️ افتح الخريطة</a></div></div>
+ <div class="sec"><div class="sh"><span class="si">🕒</span><b>ساعات الدوام الأسبوعية</b></div>${hrsT(p)}</div>
+ ${k=='ph'?`<div class="sec"><button class="btn" style="margin:0" onclick="window.rx&&rx('${p.id}')">📷 صوّر الروشتة أو علبة الدواء وابعتها للصيدلي</button></div>`:''}
+ <div class="sec"><div class="sh"><span class="si">${KN[k].ic}</span><b>${KN[k].pl}</b></div><input id="bzp_q" placeholder="${k=='ph'?'ابحث باسم الدواء':k=='lb'?'ابحث عن تحليلك':'ابحث عن نوع الأشعة'}" oninput="BZ.pq(this.value)" autocomplete="off">
+ ${k=='ph'?'':`<div class="bzhint"><b>مش عارف اسم ${k=='lb'?'تحليلك':'الأشعة'}؟</b><div style="font-size:14px">احجز معادك وفي ${KN[k].nm} الدكتور هيقولك ${k=='lb'?'تحليلك إيه':'الأشعة المطلوبة'}.</div><button class="btn" onclick="BZ.co()">احجز معاد من غير ما تختار</button></div>`}
+ <div id="bzp_f" class="chips" style="padding:10px 0 0"></div><div id="bzp_c" class="chips" style="padding:8px 0 0"></div><div id="bzp_l" style="margin-top:8px"><p class="sub">بنحمّل...</p></div></div><div id="bzp_ft"></div><div id="bzp_bar"></div>`}
+function drawList(){const ov=$('bzp');if(!ov||!PR||PR.items==null)return;const I=PR.items,k=PR.k,ph=k=='ph',f=$('bzp_f'),cc=$('bzp_c'),l=$('bzp_l');if(!l)return;
+ const s1=$('bzs1');if(s1)s1.textContent=n(ph?I.filter(m=>m.q>0).length:I.length);
+ if(!I.length){l.innerHTML=`<p class="sub">${KN[k].nm} لسه ما سجّلت القايمة. كلّمهم مباشرة.</p>`;f.innerHTML=cc.innerHTML='';ftr();bar();return}
+ if(ph){const c={all:I.length,ok:I.filter(m=>m.q>5).length,low:I.filter(m=>m.q>0&&m.q<=5).length,out:I.filter(m=>m.q<=0).length},N={all:'الكل',ok:'متوفر',low:'قرب يخلص',out:'نفد'};
+  f.innerHTML=Object.keys(N).map(x=>`<button class="chip${PR.f==x?' on':''}" onclick="BZ.pf('${x}')">${N[x]} (${n(c[x])})</button>`).join('')}else f.innerHTML='';
+ const cs=[...new Set(I.map(x=>x.c))].filter(x=>CM[x]);
+ cc.innerHTML=`<button class="chip${PR.c=='all'?' on':''}" onclick="BZ.pc('all')">كل الأنواع</button>`+cs.map(x=>`<button class="chip${PR.c==x?' on':''}" onclick="BZ.pc('${x}')">${CM[x][1]} ${CM[x][0]}</button>`).join('');
+ const q=norm(PR.q),L=I.filter(m=>(!q||norm(m.n).includes(q))&&(PR.c=='all'||m.c==PR.c)&&(!ph||PR.f=='all'||(PR.f=='ok'&&m.q>5)||(PR.f=='low'&&m.q>0&&m.q<=5)||(PR.f=='out'&&m.q<=0))).sort((a,b)=>ph?((b.q>0)-(a.q>0))||(a.n>b.n?1:-1):(a.n>b.n?1:-1));
+ const act=m=>{const c=PR.cart.get(m.id);if(ph){if(m.q<=0)return '<span class="sb r">نفد</span>';return c?`<div class="bzr"><button class="bt no" onclick="BZ.cq('${m.id}',-1)">−</button><b>${n(c)}</b><button class="bt ok" onclick="BZ.cq('${m.id}',1)">+</button></div>`:`<button class="bt pp" onclick="BZ.cq('${m.id}',1)">احجز</button>`}
+  return c?`<button class="bt ok" onclick="BZ.cq('${m.id}',-1)">✓ تم الاختيار</button>`:`<button class="bt pp" onclick="BZ.cq('${m.id}',1)">احجز</button>`};
+ l.innerHTML=L.slice(0,PR.lim).map(m=>`<div class="pi">${mth(m)}<div class="x"><b>${esc(m.n)}</b><br><small>${(CM[m.c]||[''])[0]} · ${n(m.p||0)} ج${ph&&m.q>0&&m.q<=5?' · باقي '+n(m.q):''}</small>${ph&&m.q>0?'<br>'+sbd(m):''}</div>${act(m)}</div>`).join('')+(L.length>PR.lim?`<button class="btn ghost" onclick="BZ.pmore()">عرض المزيد (${n(L.length-PR.lim)})</button>`:'')||'<p class="sub">مفيش نتائج.</p>';
+ ftr();bar()}
+function ftr(){const s=$('bzp_ft');if(!s||s.dataset.d)return;const f=document.querySelector('#app .ft');if(f){const c=f.cloneNode(true);c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.style.paddingBottom='24px';s.appendChild(c);s.dataset.d='1'}}
+function cart(){return [...PR.cart.entries()].map(([id,q])=>{const m=PR.items.find(x=>x.id==id);return m?{id,n:m.n,q,p:+m.p||0}:null}).filter(Boolean)}
+function bar(){const b=$('bzp_bar');if(!b||!PR)return;const L=cart(),t=L.reduce((s,x)=>s+x.p*x.q,0);
+ b.innerHTML=L.length?`<div class="pbar"><div><b>${n(L.reduce((s,x)=>s+x.q,0))} ${PR.k=='ph'?'قطعة':'خدمة'}</b><br><small>الإجمالي ${n(t)} ج</small></div><button class="btn" onclick="BZ.co()">كمّل الحجز</button></div>`:''}
+function cq(id,d){if(!PR)return;const m=PR.items.find(x=>x.id==id);if(!m)return;let c=(PR.cart.get(id)||0)+d;
+ if(PR.k=='ph'){if(c>m.q){T('المتاح من الدواء ده '+n(m.q)+' بس');c=m.q}}else c=Math.min(c,1);
+ if(c<=0)PR.cart.delete(id);else PR.cart.set(id,c);drawList();if($('bzm')&&PR.coOpen)co()}
+function closeProf(){const ov=$('bzp');if(ov)ov.style.display='none';PR=null}
+function pback(){const ov=$('bzp');if(ov&&ov.style.display=='block')history.back();else closeProf()}
+addEventListener('popstate',()=>{const ov=$('bzp');if(ov&&ov.style.display=='block')closeProf()});
+const nvEl=$('nv');if(nvEl)nvEl.addEventListener('click',()=>{if(PR)closeProf();const o=$('bzP');if(o&&o.style.display=='block')pclose()},true);
+function co(){if(!PR)return;const p=PR.p,k=PR.k,L=cart();if(k=='ph'&&!L.length){T('اختار دواء الأول');return}
+ const g=id=>($(id)||{}).value;if($('bzo_n')){PR.fv={n:g('bzo_n'),p:g('bzo_p'),d:g('bzo_d'),t:g('bzo_t'),pay:(document.querySelector('input[name=bzpay]:checked')||{}).value,r:g('bzo_r')}}
+ const fv=PR.fv||{},pay=fv.pay||'cash',tot=L.reduce((s,x)=>s+x.p*x.q,0);let dts='',tms='';
+ if(k!='ph'){const f=(p.from!=null?p.from:8)*60,t=(p.to!=null?p.to:20)*60,now=new Date();
+  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);if(d.getDay()==p.off)continue;dts+=`<option value="${key(d)}"${fv.d==key(d)?' selected':''}>${i==0?'النهارده':i==1?'بكره':d.toLocaleDateString('ar-EG',{weekday:'long'})} ${n(d.getDate())}/${n(d.getMonth()+1)}</option>`}
+  for(let m=f;m<t;m+=30)tms+=`<option value="${m}"${String(fv.t)==String(m)?' selected':''}>${tmn(m)}</option>`}
+ PR.coOpen=1;
+ modal(`<h3>${k=='ph'?'🛍️ حجز من '+esc(p.name):'📅 حجز معاد في '+esc(p.name)}</h3>
+ ${L.length?L.map(x=>`<div class="pi"><div class="x"><b>${esc(x.n)}</b><br><small>${n(x.p)} ج</small></div>${k=='ph'?`<div class="bzr"><button class="bt no" onclick="BZ.cq('${x.id}',-1)">−</button><b>${n(x.q)}</b><button class="bt ok" onclick="BZ.cq('${x.id}',1)">+</button></div>`:`<button class="bt no" onclick="BZ.cq('${x.id}',-1)">شيل</button>`}</div>`).join('')+`<p style="margin:8px 0"><b>الإجمالي: ${n(tot)} ج</b></p>`:'<p class="sub">من غير تحديد نوع. هتقول للدكتور في المكان.</p>'}
+ ${k!='ph'?`<label>اليوم</label><select id="bzo_d">${dts}</select><label>الميعاد</label><select id="bzo_t">${tms}</select>`:''}
+ <label>الاسم</label><input id="bzo_n" value="${esc(fv.n!=null?fv.n:ls('n'))}"><label>رقم الموبايل</label><input id="bzo_p" type="tel" inputmode="tel" value="${esc(fv.p!=null?fv.p:ls('p'))}">
+ <label>طريقة الدفع</label><label class="pay${pay=='cash'?' on':''}"><input type="radio" name="bzpay" value="cash" style="width:auto" ${pay=='cash'?'checked':''} onchange="BZ.co()"><div><b>${k=='ph'?'ادفع في الصيدلية':'ادفع في '+KN[k].nm}</b></div></label><label class="pay${pay=='vcash'?' on':''}"><input type="radio" name="bzpay" value="vcash" style="width:auto" ${pay=='vcash'?'checked':''} onchange="BZ.co()"><div><b>فودافون كاش</b></div></label>
+ ${pay=='vcash'?`<div class="bk">حوّل على: <b style="direction:ltr;display:inline-block">${esc(p.vcash||p.phone||'اتصل بالمكان')}</b><label>آخر أرقام من رقم عملية التحويل</label><input id="bzo_r" value="${esc(fv.r||'')}" inputmode="numeric" maxlength="12"></div>`:''}
+ <button class="btn" onclick="BZ.send()">أكّد الحجز</button><button class="btn ghost" onclick="BZ.close()">إلغاء</button><p class="err" id="bzo_e"></p>`)}
+async function send(){const er=$('bzo_e');if(!PR||!U){if(er)er.textContent='استنى ثانية وجرّب تاني.';return}
+ const p=PR.p,k=PR.k,L=cart(),nm=$('bzo_n').value.trim(),ph=$('bzo_p').value.trim().replace(/[\s-]/g,''),pay=(document.querySelector('input[name=bzpay]:checked')||{}).value||'cash',ref=$('bzo_r')?$('bzo_r').value.trim():'';
+ if(k=='ph'&&!L.length){er.textContent='اختار دواء.';return}if(nm.length<2){er.textContent='اكتب اسمك.';return}if(!/^\d{8,15}$/.test(ph)){er.textContent='اكتب رقم موبايل صحيح.';return}
+ if(pay=='vcash'&&ref.length<3){er.textContent='اكتب آخر أرقام من رقم عملية التحويل.';return}
+ const o={kind:k,placeId:p.id,placeName:p.name||'',uid:U.uid,name:nm,phone:ph,items:L.map(x=>({id:x.id,n:x.n,q:x.q,p:x.p})),total:L.reduce((s,x)=>s+x.p*x.q,0),pay,status:'new',at:Date.now(),day:key(new Date())};
+ if(pay=='vcash')o.ref=ref;if(k!='ph'){o.wd=$('bzo_d').value;o.wt=+$('bzo_t').value}
+ er.textContent='بنبعت الحجز...';
+ try{await addDoc(collection(db,'orders'),o);ls('n',nm);ls('p',ph);PR.cart.clear();PR.coOpen=0;PR.fv={};drawList();
+  modal(`<h3>تم الحجز ✓</h3><div class="ticket" style="text-align:right"><b>${esc(p.name)}</b><p class="sub">${esc(itx(o))}</p>${o.wd?`<p>📅 ${new Date(o.wd+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})} · ${tmn(o.wt)}</p>`:''}<b>${n(o.total)} ج</b> · ${pay=='vcash'?'فودافون كاش':'الدفع في المكان'}</div><p class="sub">${k=='ph'?'الصيدلية هتجهّز طلبك وتكلمك.':KN[k].nm+' هيأكد معاك.'} وتتابع من "حجوزاتي".</p><button class="btn" onclick="BZ.mine()">حجوزاتي</button><button class="btn ghost" onclick="BZ.close()">إغلاق</button>`)}
+ catch(e){er.textContent='الحجز مبعتش. جرّب تاني.'}}
+function mine(){if(!U){T('استنى ثانية وجرّب تاني');return}unMine&&unMine();
+ modal(`<h3>🧾 حجوزاتي في الصيدليات والمعامل</h3><div id="bzmn" class="sub">بنحمّل...</div><button class="btn ghost" onclick="BZ.close()">إغلاق</button>`);
+ unMine=onSnapshot(query(collection(db,'orders'),where('uid','==',U.uid)),s=>{const L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0)),el=$('bzmn');if(!el)return;
+  el.innerHTML=L.map(o=>`<div class="bk"><div class="r"><b>${KN[o.kind]?KN[o.kind].ic:''} ${esc(o.placeName||'')}</b>${ob(o.kind,o.status)}</div><div class="sub">${esc(itx(o))}</div><div class="sub">${n(o.total||0)} ج · ${fdt(o.at||0)}${appt(o)}</div></div>`).join('')||'مفيش حجوزات لسه.'},()=>{const el=$('bzmn');if(el)el.textContent='مش قادر أحمّل الحجوزات.'})}
+function inject(){const W=window.S;if(!W||W.view!='places')return;const pl=$('pl');if(!pl)return;
+ if(!$('bzTop')){const d=document.createElement('div');d.id='bzTop';d.className='pad';d.innerHTML=(W.pt=='ph'?'<button class="btn" style="margin:6px 0 0" onclick="BZ.med()">🔎 دوّر على دواء في كل الصيدليات</button>':'')+((W.pt=='ph'||W.pt=='lb'||W.pt=='xr')?'<button class="btn ghost" style="margin:6px 0 0" onclick="BZ.mine()">🧾 حجوزاتي</button>':'');if(d.innerHTML)pl.parentNode.insertBefore(d,pl)}
+ if(!KN[W.pt])return;
+ pl.querySelectorAll('.pc:not([data-b])').forEach(c=>{const nm=((c.querySelector('.inf b')||{}).textContent||'').trim(),loc=(c.querySelector('.loc')||{}).textContent||'';
+  const p=PLC.find(x=>x.type==W.pt&&x.name==nm&&loc.includes(x.village))||PLC.find(x=>x.type==W.pt&&x.name==nm);if(!p)return;c.dataset.b='1';
+  const th=c.querySelector('.pl');if(th){th.className='pl bzth';th.removeAttribute('style');th.innerHTML=art(p)}
+  c.classList.add('bzc');c.insertAdjacentHTML('beforeend',`<span class="dcb bzb">${KN[W.pt].go} ←</span>`);
+  c.onclick=e=>{if(e.target.closest('a,button'))return;prof(p.id)}})}
+const appEl=$('app');if(appEl)new MutationObserver(inject).observe(appEl,{childList:true,subtree:true});
+
+window.BZ={addItem,q:qty,del:delItem,price,more,f:k=>{ST.f=k;ST.lim=40;pF();pL()},per:p=>{ST.p=p;oRender()},dt:v=>{if(v){ST.d=v;oRender()}},os:k=>{ST.os=k;ST.ol=30;oRender()},oMore:()=>{ST.ol+=30;oRender()},ordNext,ordCx,aper:p=>{A.p=p;aLoad(1)},adt:v=>{if(v){A.d=v;aLoad(1)}},openP,pclose,med,s,send,mine,close:closeM,prof,pback,co,cq,pq:v=>{if(PR){PR.q=v;PR.lim=40;drawList()}},pf:k=>{if(PR){PR.f=k;PR.lim=40;drawList()}},pc:k=>{if(PR){PR.c=k;PR.lim=40;drawList()}},pmore:()=>{if(PR){PR.lim+=40;drawList()}}};
