@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعبئة الأشعة والمبيعات التجريبية</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}button.g{background:#16A06A}button.r{background:#C2335A}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<h2>أشعة ومبيعات تجريبية</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none">
+<p>١) بتضيف قايمة الأشعة والسونار لكل مراكز الأشعة، وبتحط مواعيد العمل وأجازة الجمعة للمعامل والمراكز.</p><button onclick="go1()">١) تعبئة مراكز الأشعة</button>
+<p>٢) بتعمل حجوزات ومبيعات تجريبية لآخر ٣٠ يوم لكل الصيدليات والمعامل ومراكز الأشعة.</p><button class="g" onclick="go2()">٢) ضيف مبيعات تجريبية</button>
+<p>٣) بتمسح كل الحجوزات والمبيعات التجريبية.</p><button class="r" onclick="go3()">٣) امسح التجريبي</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,getDocs,getDoc,doc,setDoc,updateDoc,writeBatch,query,where,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i);let LG='';const log=t=>{LG+=t+'\n';$('log').textContent=LG};
+const rows=t=>t.trim().split('\n').map(l=>{const[c,n,p]=l.split('|');return{c,n,p:+p}});
+const XR=rows(`xray|أشعة على الصدر|120
+xray|أشعة على العمود الفقري القطني|150
+xray|أشعة على الفقرات العنقية|150
+xray|أشعة على الفقرات الظهرية|150
+xray|أشعة على الركبة|110
+xray|أشعة على القدم|100
+xray|أشعة على اليد والرسغ|100
+xray|أشعة على الكتف|120
+xray|أشعة على الحوض والمفصل|130
+xray|أشعة على الجيوب الأنفية|110
+xray|أشعة على البطن|120
+xray|أشعة على الجمجمة|120
+xray|أشعة بانوراما على الأسنان|120
+xray|أشعة بالصبغة على القولون|450
+xray|أشعة بالصبغة على المسالك البولية|400
+xray|أشعة بالصبغة على الرحم HSG|600
+xray|ماموجرام|450
+xray|قياس كثافة العظام DEXA|500
+sono|سونار على البطن والحوض|150
+sono|سونار حمل|130
+sono|سونار حمل رباعي الأبعاد 4D|300
+sono|سونار على الكلى والمثانة|130
+sono|سونار على الكبد والمرارة|130
+sono|سونار على الغدة الدرقية|150
+sono|سونار على الثدي|160
+sono|سونار على الخصيتين|160
+sono|سونار على البروستاتا|150
+sono|سونار على المفاصل|180
+sono|سونار على الوركين للأطفال|150
+sono|سونار دوبلر على الأوردة|350
+sono|سونار دوبلر على الشرايين|400
+sono|دوبلر حمل|300
+sono|متابعة تبويض|120
+sono|إيكو على القلب|450
+ct|مقطعية على المخ|700
+ct|مقطعية على الصدر|900
+ct|مقطعية على البطن والحوض|1100
+ct|مقطعية على الجيوب الأنفية|650
+ct|مقطعية على العمود الفقري القطني|900
+ct|مقطعية بالصبغة|1500
+mri|رنين مغناطيسي على المخ|1400
+mri|رنين على العمود الفقري القطني|1500
+mri|رنين على الرقبة|1500
+mri|رنين على الركبة|1400
+mri|رنين على الكتف|1450
+mri|رنين على الحوض|2100
+mri|رنين على البطن|2200
+xo|رسم قلب ECG|80
+xo|رسم عصب|400
+xo|رسم مخ EEG|450
+xo|قياس سمع|150`);
+function dm(id){let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const p2=x=>(x<10?'0':'')+x,key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const places=async()=>(await getDocs(collection(db,'places'))).docs.map(d=>({id:d.id,...d.data()}));
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.go1=async()=>{try{const ps=await places();
+ for(const p of ps.filter(x=>x.type=='xr')){const r=dm('x'+p.id),m={};XR.forEach((x,i)=>{if(r()>.92)return;m['x'+i]={n:x.n,c:x.c,p:Math.max(30,Math.round(x.p*(.92+r()*.2)))}});
+  await setDoc(doc(db,'places',p.id,'tests','main'),{m,at:Date.now(),demo:true});
+  await updateDoc(doc(db,'places',p.id),{from:8+Math.floor(r()*2),to:20+Math.floor(r()*3),off:5});log('✓ '+p.name+' — '+Object.keys(m).length+' خدمة')}
+ for(const p of ps.filter(x=>x.type=='lb'))await updateDoc(doc(db,'places',p.id),{off:5});
+ log('خلصنا ✓')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+const NM=['أحمد','محمد','محمود','مصطفى','علي','حسن','خالد','عمر','يوسف','إبراهيم','سارة','منى','هدى','نور','آية','مريم','فاطمة','ندى'],NL=['علي','حسن','محمود','عبد الله','سعيد','إبراهيم','فؤاد','السيد','صلاح','عثمان','نصر','جابر'];
+window.go2=async()=>{try{const uid=auth.currentUser.uid,ps=(await places()).filter(x=>['ph','lb','xr'].includes(x.type));let b=writeBatch(db),c=0,tot=0;
+ const flush=async()=>{if(c){await b.commit();b=writeBatch(db);c=0}};
+ for(const p of ps){const s=await getDoc(doc(db,'places',p.id,p.type=='ph'?'meds':'tests','main'));if(!s.exists()){log('تخطي '+p.name+' (مفيش قايمة)');continue}
+  let items=Object.entries(s.data().m||{}).map(([id,v])=>({id,...v}));if(p.type=='ph')items=items.filter(m=>m.q>0);if(!items.length)continue;
+  const r=dm('o'+p.id);let cnt=0;
+  for(let d=0;d<30;d++){const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()-d);const wk=day.getDay()==5?.5:1;
+   const nn=Math.round((p.type=='ph'?3+r()*8:p.type=='lb'?2+r()*6:2+r()*5)*wk);
+   for(let i=0;i<nn;i++){const k=p.type=='ph'?1+Math.floor(r()*4):1+Math.floor(r()*3),its=[];
+    for(let j=0;j<k;j++){const m=items[Math.floor(r()*items.length)];if(its.find(x=>x.id==m.id))continue;its.push({id:m.id,n:m.n,q:p.type=='ph'?1+Math.floor(r()*(m.c=='baby'||m.c=='dev'?2:3)):1,p:m.p})}
+    const total=its.reduce((a,x)=>a+x.p*x.q,0),at=day.getTime()+(9+r()*13)*3600000,z=r();
+    const fin=p.type=='lb'?'ready':'done',st=d>1?(z<.07?'cancelled':fin):(z<.07?'cancelled':z<.35?'new':z<.6?(p.type=='ph'?'ready':'confirmed'):fin);
+    const o={kind:p.type,placeId:p.id,placeName:p.name||'',uid,name:NM[Math.floor(r()*NM.length)]+' '+NL[Math.floor(r()*NL.length)],phone:'01'+[0,1,2,5][Math.floor(r()*4)]+String(Math.floor(r()*1e8)).padStart(8,'0'),items:its,total,pay:r()<.8?'cash':'vcash',status:st,at:Math.round(at),day:key(day),demo:true};
+    if(p.type!='ph'){o.wd=key(day);o.wt=(9+Math.floor(r()*12))*60+(r()<.5?0:30)}
+    if(o.pay=='vcash')o.ref=String(Math.floor(r()*1e6)).padStart(6,'0');
+    b.set(doc(collection(db,'orders')),o);c++;cnt++;tot++;if(c>=400)await flush()}}
+  log('✓ '+p.name+' — '+cnt+' حجز')}
+ await flush();log('خلصنا ✓ إجمالي '+tot+' حجز تجريبي')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+window.go3=async()=>{try{if(!confirm('تمسح كل الحجوزات التجريبية؟'))return;let t=0;
+ for(;;){const q=await getDocs(query(collection(db,'orders'),where('demo','==',true),limit(400)));if(q.empty)break;const b=writeBatch(db);q.docs.forEach(d=>b.delete(d.ref));await b.commit();t+=q.size;log('اتمسح '+t)}
+ log('خلصنا ✓')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+</script></body></html>
