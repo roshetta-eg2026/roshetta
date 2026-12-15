@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعبئة أقسام المستشفيات</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:0 auto;padding:18px;background:#EEF4F3}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}button{background:#0E6B66;color:#fff;border:0;font-weight:700}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;min-height:60px}</style></head><body>
+<h2>تعبئة أقسام ودكاترة المستشفيات</h2>
+<div id="lg"><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="الباسورد"><button onclick="login()">دخول</button></div>
+<div id="tl" style="display:none"><p>بتضيف أقسام ودكاترة (أسماء تجريبية) ومواعيد لكل المستشفيات والوحدات الصحية.</p><button onclick="go()">ابدأ التعبئة</button></div>
+<pre id="log"></pre>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,getDocs,doc,setDoc,updateDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyCRt3q_kAk4odpAKNQL-ZXyd55hHR8t1cw",authDomain:"roshetta-47a6a.firebaseapp.com",projectId:"roshetta-47a6a",storageBucket:"roshetta-47a6a.firebasestorage.app",messagingSenderId:"466737009090",appId:"1:466737009090:web:023995b519cc7b66ab465b"};
+const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i);let LG='';const log=t=>{LG+=t+'\n';$('log').textContent=LG};
+function dm(id){let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const FN=['أحمد','محمد','محمود','مصطفى','علي','حسن','خالد','عمر','يوسف','إبراهيم','سارة','منى','هدى','نور','آية','مريم','فاطمة','ندى','هالة','رانيا'],LN=['علي','حسن','محمود','عبد الله','سعيد','إبراهيم','فؤاد','السيد','صلاح','عثمان','نصر','جابر','عبد الفتاح','الشناوي'];
+const DY=['السبت والاثنين والأربعاء','الأحد والثلاثاء والخميس','كل يوم ما عدا الجمعة','السبت إلى الخميس','الأحد والاثنين والثلاثاء','الاثنين والأربعاء والخميس'];
+const BIG=[['🚑','الطوارئ',4],['🩺','الباطنة',3],['❤️','القلب',2],['👶','الأطفال',3],['🍼','الحضانات',2],['🤰','النساء والتوليد',3],['🔪','الجراحة العامة',3],['🦴','العظام',2],['👂','الأنف والأذن والحنجرة',2],['👁️','العيون',2],['💧','المسالك البولية',2],['🧴','الجلدية',2],['🦷','الأسنان',2],['🏥','العناية المركزة',2],['🩻','الأشعة والسونار',2],['🧪','المعمل',2]];
+const SMALL=[['🩺','طب الأسرة',2],['👶','الأطفال والتطعيمات',1],['🤰','متابعة الحمل',1],['🦷','الأسنان',1],['💉','التمريض والحقن',1]];
+$('lg');window.login=async()=>{try{await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);$('lg').style.display='none';$('tl').style.display='block';log('تم الدخول.')}catch(e){log('الإيميل أو الباسورد غلط.')}};
+window.go=async()=>{try{const ps=(await getDocs(collection(db,'places'))).docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.type=='hs');log('مستشفيات ووحدات: '+ps.length);
+ for(const p of ps){const r=dm('h'+p.id),small=/وحدة/.test(p.name||''),src=small?SMALL:BIG,m={};let dc=0;
+  src.forEach((d,i)=>{if(!small&&i>2&&r()>.85)return;const docs=[];for(let k=0;k<d[2];k++)docs.push({n:'د. '+FN[Math.floor(r()*FN.length)]+' '+LN[Math.floor(r()*LN.length)],d:d[1]=='الطوارئ'?'طوارئ على مدار الساعة':DY[Math.floor(r()*DY.length)]});dc+=docs.length;m['d'+i]={n:d[1],i:d[0],docs}});
+  await setDoc(doc(db,'places',p.id,'meds','dept'),{m,at:Date.now(),demo:true});
+  const up=small?{from:8,to:14,off:5,open24:false}:{open24:true};await updateDoc(doc(db,'places',p.id),up);
+  log('✓ '+p.name+' — '+Object.keys(m).length+' قسم، '+dc+' دكتور')}
+ log('خلصنا ✓')}catch(e){log('حصل خطأ: '+(e.code||e.message))}};
+</script></body></html>
