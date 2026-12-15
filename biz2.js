@@ -30,7 +30,8 @@ const css=document.createElement('style');css.textContent=`.ft{margin-top:110px!
 /* ===== صفحة الدواء ===== */
 let CP=null,D=null,IC={};
 async function inv(pid){const c=IC[pid];if(c&&Date.now()-c.t<60000)return c.l;const s=await getDoc(doc(db,'places',pid,'meds','main'));const l=s.exists()?Object.entries(s.data().m||{}).map(([id,v])=>({id,...v})):[];IC[pid]={t:Date.now(),l};return l}
-async function openDrug(id){const p=CP;if(!p)return;let it;try{it=(await inv(p.id)).find(x=>x.id==id)}catch(e){}
+async function curPlace(){const b=document.querySelector('#bzp button[onclick*="rx("]');if(!b)return null;const m=/rx\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return null;if(CP&&CP.id==m[1])return CP;try{const s=await getDoc(doc(db,'places',m[1]));CP=s.exists()?{id:m[1],...s.data()}:null}catch(e){CP=null}return CP}
+async function openDrug(id){const p=await curPlace();if(!p)return;let it;try{it=(await inv(p.id)).find(x=>x.id==id)}catch(e){}
  if(!it){T('مش لاقي الدواء ده');return}if(it.q<=0){T('الدواء ده نفد');return}
  D={p,it,q:1,pay:'cash',n:ls('n'),ph:ls('p'),r:''};let ov=$('bzd');if(!ov){ov=document.createElement('div');ov.id='bzd';document.body.appendChild(ov)}
  ov.style.display='block';ov.scrollTop=0;drawDrug()}
@@ -57,9 +58,8 @@ async function okDrug(){const er=$('bd_e');if(!D)return;if(!U){er.textContent='�
 window.BD={close:closeDrug,q:d=>{if(!D)return;const c=Math.max(1,Math.min(D.it.q,D.q+d));if(D.q+d>D.it.q)T('المتاح '+n(D.it.q)+' بس');D.q=c;$('bd_q').textContent=n(c);$('bd_t').textContent=n(c*D.it.p)+' ج'},pay:v=>{saveF();D.pay=v;drawDrug()},ok:okDrug,mine:()=>{closeDrug();const o=$('bzp');if(o)o.style.display='none';window.go&&go('mine')}};
 addEventListener('popstate',()=>{const o=$('bzd');if(o&&o.style.display=='block')closeDrug()});
 /* ربط زرار "احجز" في قايمة الصيدلية بصفحة الدواء */
-function hook(){const B=window.BZ;if(!B||B.__h2)return false;B.__h2=1;const op=B.prof,oc=B.cq;
- B.prof=function(pid){CP=null;getDoc(doc(db,'places',pid)).then(s=>{if(s.exists())CP={id:pid,...s.data()}}).catch(()=>{});return op.apply(B,arguments)};
- B.cq=function(id,d){if(CP&&CP.type=='ph'&&d>0){openDrug(id);return}return oc.apply(B,arguments)};
+function hook(){const B=window.BZ;if(!B||B.__h2)return false;B.__h2=1;const oc=B.cq;
+ B.cq=function(id,d){if(d>0&&document.querySelector('#bzp button[onclick*="rx("]')){openDrug(id);return}return oc.apply(B,arguments)};
  B.mine=function(){try{B.close()}catch(e){}window.go&&go('mine')};return true}
 const hk=setInterval(()=>{if(hook())clearInterval(hk)},300);
 
