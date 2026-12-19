@@ -21,7 +21,8 @@ function regSW(){if(swr||!navigator.serviceWorker)return;navigator.serviceWorker
 if(window.Notification&&Notification.permission=='granted')regSW();
 function alertA(t,m){beep();T(t+' — '+m);try{if(document.hidden&&window.Notification&&Notification.permission=='granted'&&swr)swr.showNotification(t,{body:m,tag:'rsh',renotify:true,vibrate:[200,100,200]})}catch(e){}}
 /* ===== إشعار الموبايل عن طريق ntfy (شغّال والتطبيق مقفول) ===== */
-function pub(title,message){return fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:TOPIC,title,message,priority:4,tags:['bell'],click:SITE})}).then(r=>r.ok).catch(()=>false)}
+function pub(title,message){const u='https://ntfy.sh/'+TOPIC+'/publish?priority=4&tags=bell&click='+encodeURIComponent(SITE)+'&title='+encodeURIComponent(title)+'&message='+encodeURIComponent(message);
+ return fetch(u,{mode:'no-cors',keepalive:true}).then(()=>true).catch(()=>{try{return navigator.sendBeacon?navigator.sendBeacon(u):false}catch(e){return false}})}
 const RL={doctor:['🩺','دكتور'],pharmacy:['💊','صيدلية'],lab:['🧬','معمل تحاليل'],patient:['🙂','مريض']};
 let U=null,isA=false,P=[],C=[],PT={},seenP=null,seenC=null,started=false;
 const lbl=x=>{if(x.role=='lab'){const t=PT[x.id];if(t=='xr')return['🩻','مركز أشعة'];if(t=='hs')return['🏥','مستشفى']}return RL[x.role]||['👤',x.role||'']};
@@ -37,21 +38,25 @@ function watchChat(u){onSnapshot(query(collection(db,'chats',u.uid,'msgs'),where
  pub('رسالة جديدة من '+nm,String(m.text||'').slice(0,160))})},()=>{})}
 /* ===== للمدير: عدادات وصوت وقايمة الإشعارات ===== */
 const unread=c=>c.ua===true||Number(c.ua)>0;
+let SEEN={p:[],c:{}};try{const x=JSON.parse(ls('nt_seen')||'{}');SEEN={p:x.p||[],c:x.c||{}}}catch(e){}
+const newP=()=>P.filter(x=>!SEEN.p.includes(x.id)),newC=()=>C.filter(c=>ts(c.at)>(SEEN.c[c.id]||0));
+function markSeen(){SEEN.p=P.map(x=>x.id);C.forEach(c=>{SEEN.c[c.id]=ts(c.at)});ls('nt_seen',JSON.stringify(SEEN));paint()}
 function startAdmin(){if(started)return;started=true;
  onSnapshot(collection(db,'places'),s=>{PT={};s.docs.forEach(d=>PT[d.id]=d.data().type);paint()},()=>{});
  onSnapshot(query(collection(db,'users'),where('status','==','pending')),s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));
   if(seenP===null)seenP=new Set(P.map(x=>x.id));else P.forEach(x=>{if(!seenP.has(x.id)){seenP.add(x.id);const L=lbl(x);alertA('طلب انضمام جديد',L[0]+' '+L[1]+': '+(x.name||''))}});paint()},()=>{});
  onSnapshot(collection(db,'chats'),s=>{C=s.docs.map(d=>({id:d.id,...d.data()})).filter(unread);const cur={};C.forEach(c=>cur[c.id]=ts(c.at));
   if(seenC===null)seenC=cur;else{C.forEach(c=>{if(cur[c.id]>(seenC[c.id]||0))alertA('رسالة جديدة من '+(c.name||'مستخدم'),c.last||'')});seenC=Object.assign({},seenC,cur)}paint()},()=>{})}
-function paint(){if(!isA)return;const k=P.length+C.length;try{k?(navigator.setAppBadge&&navigator.setAppBadge(k)):(navigator.clearAppBadge&&navigator.clearAppBadge())}catch(e){}
+function paint(){if(!isA)return;const k=newP().length+newC().length;try{k?(navigator.setAppBadge&&navigator.setAppBadge(k)):(navigator.clearAppBadge&&navigator.clearAppBadge())}catch(e){}
  const set=el=>{if(!el)return;let b=el.querySelector(':scope>.nbd');if(!k){b&&b.remove();return}if(!b){b=document.createElement('i');b.className='nbd';el.appendChild(b)}const t=n(k);if(b.textContent!==t)b.textContent=t};
  set(document.querySelector('.bell'));set(document.querySelector('#nv button:last-child'))}
 let pq=0;new MutationObserver(()=>{if(pq)return;pq=requestAnimationFrame(()=>{pq=0;paint()})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bell');if(b&&isA){e.preventDefault();e.stopPropagation();sheet()}},true);
 function sheet(){const o=$('ntm');if(o)o.remove();const m=document.createElement('div');m.id='ntm';m.className='mdb';m.style.zIndex='60';m.onclick=()=>m.remove();
- const pr=P.map(x=>{const L=lbl(x);return `<div class="bk"><div class="r"><b>${L[0]} ${esc(x.name||'')}</b><span class="sb p">مستني موافقتك</span></div><div class="sub">${L[1]}</div><div class="acts"><button class="sm" onclick="NT.go()">راجع الطلب ←</button></div></div>`}).join('');
- const cr=C.map(c=>`<div class="bk"><div class="r"><b>💬 ${esc(c.name||'مستخدم')}</b><span class="sb r">جديدة</span></div><div class="sub">${esc(c.last||'')}</div><div class="acts"><button class="sm" onclick="NT.chat()">افتح المحادثة ←</button></div></div>`).join('');
- m.innerHTML=`<div class="mds" style="max-height:88vh;overflow:auto" onclick="event.stopPropagation()"><h3>🔔 الإشعارات</h3>${!P.length&&!C.length?'<p class="sub">مفيش إشعارات جديدة.</p>':''}${P.length?`<p><b>طلبات انضمام (${n(P.length)})</b></p>${pr}`:''}${C.length?`<p><b>رسائل جديدة (${n(C.length)})</b></p>${cr}`:''}<button class="btn ghost" onclick="NT.test()">ابعت إشعار تجريبي للموبايل</button><button class="btn" onclick="document.getElementById('ntm').remove()">إغلاق</button></div>`;document.body.appendChild(m)}
+ const np=new Set(newP().map(x=>x.id)),nc=new Set(newC().map(x=>x.id));
+ const pr=P.map(x=>{const L=lbl(x);return `<div class="bk"><div class="r"><b>${L[0]} ${esc(x.name||'')}</b>${np.has(x.id)?'<span class="sb r">جديد</span>':''}</div><div class="sub">${L[1]} · مستني موافقتك</div><div class="acts"><button class="sm" onclick="NT.go()">راجع الطلب ←</button></div></div>`}).join('');
+ const cr=C.map(c=>`<div class="bk"><div class="r"><b>💬 ${esc(c.name||'مستخدم')}</b>${nc.has(c.id)?'<span class="sb r">جديدة</span>':''}</div><div class="sub">${esc(c.last||'')}</div><div class="acts"><button class="sm" onclick="NT.chat()">افتح المحادثة ←</button></div></div>`).join('');
+ m.innerHTML=`<div class="mds" style="max-height:88vh;overflow:auto" onclick="event.stopPropagation()"><h3>🔔 الإشعارات</h3>${!P.length&&!C.length?'<p class="sub">مفيش إشعارات جديدة.</p>':''}${P.length?`<p><b>طلبات انضمام (${n(P.length)})</b></p>${pr}`:''}${C.length?`<p><b>رسائل جديدة (${n(C.length)})</b></p>${cr}`:''}<button class="btn ghost" onclick="NT.test()">ابعت إشعار تجريبي للموبايل</button><button class="btn" onclick="document.getElementById('ntm').remove()">إغلاق</button></div>`;document.body.appendChild(m);markSeen()}
 /* ===== شاشة الصلاحيات (مرة واحدة) ===== */
 const row=(k,i,t,s)=>`<div class="pi"><span class="mth">${i}</span><div class="x"><b>${t}</b><br><small>${s}</small></div><button class="bt pp" id="np_${k}" onclick="NT.ask('${k}')">تفعيل</button></div>`;
 function perm(){const m=document.createElement('div');m.id='ntp';m.className='mdb';m.style.zIndex='61';
@@ -61,7 +66,7 @@ function perm(){const m=document.createElement('div');m.id='ntp';m.className='md
 function mark(k,st){const b=$('np_'+k);if(!b)return;if(st=='granted'){b.textContent='✓ مفعّل';b.className='bt ok';b.disabled=true}else{b.textContent='اتمنع';b.className='bt no'}}
 const pt=setInterval(()=>{if(ls('nt_perm'))return clearInterval(pt);const W=window.S;if(!W||W.view!='home'||$('ntp'))return;const g=$('gate');if(g&&getComputedStyle(g).display!='none')return;perm()},1500);
 window.NT={go:()=>{const o=$('ntm');if(o)o.remove();window.go&&go('dash')},chat:()=>{const o=$('ntm');if(o)o.remove();window.openChat&&openChat()},
- test:async()=>{const ok=await pub('تجربة 🔔','لو ظهرت دي يبقى إشعارات الموبايل شغالة ✓');T(ok?'اتبعت إشعار تجريبي':'مقدرتش أبعت. اتأكد من النت.')},
+ test:async()=>{const ok=await pub('تجربة 🔔','لو ظهرت دي يبقى إشعارات الموبايل شغالة ✓');T(ok?'اتبعت. لو ما جاش إشعار على ntfy خلال ثواني، قولي':'مقدرتش أبعت. اتأكد من النت.')},
  ask:k=>{if(k=='n'){if(!window.Notification){mark('n','denied');return}Notification.requestPermission().then(r=>{mark('n',r);if(r=='granted')regSW()})}
   else if(k=='l'){if(!navigator.geolocation){mark('l','denied');return}navigator.geolocation.getCurrentPosition(p=>{ls('nt_loc',JSON.stringify({lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()}));mark('l','granted')},()=>mark('l','denied'),{timeout:12000})}
   else{if(!navigator.mediaDevices){mark('c','denied');return}navigator.mediaDevices.getUserMedia({video:true}).then(s=>{s.getTracks().forEach(t=>t.stop());mark('c','granted')}).catch(()=>mark('c','denied'))}},
