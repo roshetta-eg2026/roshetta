@@ -11,7 +11,7 @@ const css=document.createElement('style');css.textContent=`#tmo{position:fixed;l
 #tmo .tm-t{min-width:62px;text-align:center;font-weight:700;color:#5B3FD0}#tmo .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #tmo .sm{border:1px solid var(--teal);background:none;color:var(--teal);font:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:6px 10px;cursor:pointer;text-decoration:none}`;document.head.appendChild(css);
 let C=null,D=key(new Date()),BK=[],SL=[],u1=null,u2=null;
-async function openOps(){const u=auth.currentUser;if(!u||u.email)return;let did=null,role='';
+async function openOps(){const u=auth.currentUser;if(!u||(u.email&&u.email.toLowerCase()=='ahmdalhyny54@gmail.com'))return;let did=null,role='';
  try{const s=await getDoc(doc(db,'staff',u.uid));if(s.exists()&&s.data().status=='active'){did=s.data().doctorId;role='التمرجي: '+s.data().name}}catch(e){}
  if(!did){try{const d=await getDoc(doc(db,'doctors',u.uid));if(d.exists()){did=u.uid;role='الدكتور'}}catch(e){}}
  if(!did){T('الشاشة دي للدكتور أو التمرجي المفعّل');return}
